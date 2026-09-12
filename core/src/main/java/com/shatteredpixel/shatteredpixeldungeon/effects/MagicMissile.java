@@ -90,6 +90,8 @@ public class MagicMissile extends Emitter {
 	public static final int PURPLE_CONE     = 111;
 	public static final int SPARK_CONE      = 112;
 	public static final int BLOOD_CONE      = 113;
+	public static final int POISON_CONE     = 116;
+
 	public static final int WIND_CONE		= 114;
 	public static final int GNOLLKING_CONE	= 115;
 
@@ -268,6 +270,11 @@ public class MagicMissile extends Emitter {
 				size( 10 );
 				pour( BloodParticle.FACTORY, 0.03f );
 				break;
+			case POISON_CONE:
+				size( 10 );
+				pour( PoisonParticle.MISSILE, 0.03f );
+				break;
+
 			case WIND_CONE:
 				size( 3 );
 				pour(WindParticle.FACTORY, 0.002f );

@@ -25,7 +25,7 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 
-public class ArmedSkeleton extends Mob implements Callback {
+public class ArmedSkeleton extends Mob {
 
     {
         spriteClass = ArmedSkeletonSprite.class;
@@ -169,11 +169,6 @@ public class ArmedSkeleton extends Mob implements Callback {
 
     public void onZapComplete() {
         zap();
-        next();
-    }
-
-    @Override
-    public void call() {
         next();
     }
 

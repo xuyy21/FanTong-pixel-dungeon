@@ -190,11 +190,6 @@ public class HighGrass {
 				naturalismLevel = -1;
 			}
 
-			//grass gives no loot in vault tester area
-			if (Dungeon.level instanceof VaultLevel){
-				naturalismLevel = -1;
-			}
-
 			if (naturalismLevel >= 0) {
 				// Seed, scales from 1/25 to 1/9
 				float lootChance = 1/(25f - naturalismLevel*4f);

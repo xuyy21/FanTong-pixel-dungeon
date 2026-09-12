@@ -26,7 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 
-public class Corruption extends AllyBuff {
+public class Corruption extends AllyBuff implements Buff.DOTbuff {
 
 	{
 		type = buffType.NEGATIVE;
@@ -45,6 +45,15 @@ public class Corruption extends AllyBuff {
 				buff.detach();
 			}
 		}
+	}
+
+	@Override
+	public boolean attachTo(Char target) {
+		if (super.attachTo(target)){
+			target.needsIncomingDOTUpdate = true;
+			return true;
+		}
+		return false;
 	}
 	
 	@Override
@@ -71,6 +80,11 @@ public class Corruption extends AllyBuff {
 	@Override
 	public int icon() {
 		return BuffIndicator.CORRUPT;
+	}
+
+	@Override
+	public int totalIncomingDMG() {
+		return target.HT;
 	}
 
 }

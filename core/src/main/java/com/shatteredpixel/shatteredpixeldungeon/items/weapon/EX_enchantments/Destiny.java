@@ -24,17 +24,17 @@ public class Destiny extends Weapon.Enchantment{
                 && (Random.Float() < Math.min(attacker.buff(DestinyPoints.class).getPoints() * (5+level) * procChanceMultiplier(attacker) / 100f, 0.618f))) {
 
             if (!defender.isImmune(Grim.class)) {
-                Buff.affect(defender, Grim.GrimTracker.class).maxChance = 999999f;
+                Buff.affect(attacker, Grim.GrimTracker.class).maxChance = 999999f;
             } else {
                 defender.damage(Math.round(attacker.buff(DestinyPoints.class).getPoints()*procChanceMultiplier(attacker)*attacker.HT/8f), Destiny.class);
             }
 
             attacker.buff(DestinyPoints.class).detach();
 
-            if (defender.buff(Grim.GrimTracker.class) != null
+            if (attacker.buff(Grim.GrimTracker.class) != null
                     && attacker instanceof Hero
                     && weapon.hasEnchant(Destiny.class, attacker)){
-                defender.buff(Grim.GrimTracker.class).qualifiesForBadge = true;
+                attacker.buff(Grim.GrimTracker.class).qualifiesForBadge = true;
             }
         }
 

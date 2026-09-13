@@ -186,7 +186,7 @@ public class GameScene extends PixelScene {
 	private Group terrain;
 	private Group customTiles;
 	private Group levelVisuals;
-	private Group customRaised;
+	private Group customTerrain;
 	private Group levelWallVisuals;
 	private Group customWalls;
 	private Group ripples;
@@ -293,7 +293,10 @@ public class GameScene extends PixelScene {
 
 		terrainFeatures = new TerrainFeaturesTilemap(Dungeon.level.plants, Dungeon.level.traps);
 		terrain.add(terrainFeatures);
-		
+
+		customTerrain = new Group();
+		terrain.add(customTerrain);
+
 		levelVisuals = Dungeon.level.addVisuals();
 		add(levelVisuals);
 
@@ -327,9 +330,6 @@ public class GameScene extends PixelScene {
 		
 		raisedTerrain = new RaisedTerrainTilemap();
 		add( raisedTerrain );
-
-		customRaised = new Group();
-		add(customRaised);
 
 		walls = new DungeonWallsTilemap();
 		add(walls);
@@ -378,8 +378,8 @@ public class GameScene extends PixelScene {
 			addCustomTile(visual);
 		}
 
-		for( CustomTilemap visual : Dungeon.level.customRaised){
-			addCustomRaised(visual);
+		for( CustomTilemap visual : Dungeon.level.customTerrain){
+			addCustomTerrain(visual);
 		}
 
 		for( CustomTilemap visual : Dungeon.level.customWalls){
@@ -650,6 +650,7 @@ public class GameScene extends PixelScene {
 					}
 
 					if (spawnersAbove > 0) {
+						GLog.newLine();
 						if (Dungeon.bossLevel()) {
 							GLog.n(Messages.get(this, "spawner_warn_final"));
 						} else {
@@ -1070,8 +1071,8 @@ public class GameScene extends PixelScene {
 		customTiles.add( visual.create() );
 	}
 
-	public void addCustomRaised( CustomTilemap visual){
-		customRaised.add( visual.create() );
+	public void addCustomTerrain(CustomTilemap visual){
+		customTerrain.add( visual.create() );
 	}
 
 	public void addCustomWall( CustomTilemap visual){

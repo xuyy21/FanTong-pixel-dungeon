@@ -260,7 +260,7 @@ public class VaultLevel extends CityLevel {
 					loot = Generator.randomUsingDefaults(Generator.Category.WEP_T4);
 					break;
 			}
-			//T2 weapon duplicates allowed, because so many can be generated
+		//T2 weapon duplicates allowed, because so many can be generated
 		} while (lootTier > 1 && generatedClasses.contains(loot.getClass()));
 		generatedClasses.add(loot.getClass());
 		if (lootTier == 0) { //always +0 at T0
@@ -292,7 +292,7 @@ public class VaultLevel extends CityLevel {
 					loot = Generator.randomUsingDefaults(Generator.Category.WEP_T5);
 					break;
 			}
-			//T2 weapon duplicates allowed, because so many can be generated
+		//T2 weapon duplicates allowed, because so many can be generated
 		} while (lootTier > 0 && generatedClasses.contains(loot.getClass()));
 		generatedClasses.add(loot.getClass());
 		loot.level(lootTier);

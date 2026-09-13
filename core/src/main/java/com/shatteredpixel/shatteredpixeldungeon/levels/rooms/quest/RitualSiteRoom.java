@@ -86,8 +86,8 @@ public class RitualSiteRoom extends StandardRoom {
 			
 			tileW = tileH = 3;
 		}
-		
-		final int TEX_WIDTH = 64;
+
+		final int TEX_WIDTH = 256;
 
 		@Override
 		public Tilemap create() {

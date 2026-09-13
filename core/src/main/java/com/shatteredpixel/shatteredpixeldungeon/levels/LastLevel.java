@@ -3,7 +3,7 @@
  * Copyright (C) 2012-2015 Oleg Dolya
  *
  * Shattered Pixel Dungeon
- * Copyright (C) 2014-2025 Evan Debenham
+ * Copyright (C) 2014-2026 Evan Debenham
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -36,7 +36,6 @@ import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTileSheet;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.audio.Music;
-import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
@@ -72,26 +71,47 @@ public class LastLevel extends Level {
 	}
 
 	@Override
-	public void create() {
-		super.create();
+	public void buildFlagMaps() {
+		super.buildFlagMaps();
 		for (int i=0; i < length(); i++) {
-			int flags = Terrain.flags[map[i]];
-			if ((flags & Terrain.PIT) != 0){
+			//chasms and tiles below the entrance are always wall
+			if (pit[i] || i > (height-ROOM_TOP+2)*width){
 				passable[i] = avoid[i] = false;
 				solid[i] = true;
 			}
 		}
+	}
+
+	@Override
+	public void cleanWalls() {
+		super.cleanWalls();
 		for (int i = (height-ROOM_TOP+2)*width; i < length; i++){
-			passable[i] = avoid[i] = false;
-			solid[i] = true;
-		}
-		for (int i = (height-ROOM_TOP+1)*width; i < length; i++){
+			//tiles in lower area are always either seen already or not discoverable
 			if (i % width < 4 || i % width > 12 || i >= (length-width)){
 				discoverable[i] = false;
 			} else {
 				visited[i] = true;
 			}
 		}
+	}
+
+	@Override
+	public void updateCellFlags(int cell) {
+		super.updateCellFlags(cell);
+		//chasms and tiles below the entrance are always wall
+		if (pit[cell] || cell > (height-ROOM_TOP+2)*width){
+			passable[cell] = avoid[cell] = false;
+			solid[cell] = true;
+		}
+		//lower tiles also aren't discoverable or always visited
+		if (cell > (height-ROOM_TOP+1)*width){
+			if (cell % width < 4 || cell % width > 12 || cell >= (length-width)){
+				discoverable[cell] = false;
+			} else {
+				visited[cell] = true;
+			}
+		}
+
 	}
 
 	private static final int ROOM_TOP = 10;
@@ -101,7 +121,7 @@ public class LastLevel extends Level {
 
 	@Override
 	protected boolean build() {
-		
+
 		setSize(16, 64);
 		Arrays.fill( map, Terrain.CHASM );
 
@@ -150,12 +170,12 @@ public class LastLevel extends Level {
 
 		return true;
 	}
-	
+
 	@Override
 	public Mob createMob() {
 		return null;
 	}
-	
+
 	@Override
 	protected void createMobs() {
 	}
@@ -231,29 +251,6 @@ public class LastLevel extends Level {
 		super.addVisuals();
 		HallsLevel.addHallsVisuals(this, visuals);
 		return visuals;
-	}
-
-	@Override
-	public void restoreFromBundle(Bundle bundle) {
-		super.restoreFromBundle(bundle);
-		for (int i=0; i < length(); i++) {
-			int flags = Terrain.flags[map[i]];
-			if ((flags & Terrain.PIT) != 0){
-				passable[i] = avoid[i] = false;
-				solid[i] = true;
-			}
-		}
-		for (int i = (height-ROOM_TOP+2)*width; i < length; i++){
-			passable[i] = avoid[i] = false;
-			solid[i] = true;
-		}
-		for (int i = (height-ROOM_TOP+1)*width; i < length; i++){
-			if (i % width < 4 || i % width > 12 || i >= (length-width)){
-				discoverable[i] = false;
-			} else {
-				visited[i] = true;
-			}
-		}
 	}
 
 	public static class CustomFloor extends CustomTilemap {
@@ -338,15 +335,15 @@ public class LastLevel extends Level {
 
 		private static final int[] map = new int[]{
 				-1, -1, -1, -1, -1, -1, -1, -1, 19, -1, -1, -1, -1, -1, -1, -1,
-				 0,  0,  0,  0,  8,  9, 10, 11, 19, 11, 12, 13, 14,  0,  0,  0,
-				 0,  0,  0,  0, 16, 17, 18, 31, 19, 31, 20, 21, 22,  0,  0,  0,
-				 0,  0,  0,  0, 24, 25, 26, 19, 19, 19, 28, 29, 30,  0,  0,  0,
-				 0,  0,  0,  0, 24, 25, 26, 19, 19, 19, 28, 29, 30,  0,  0,  0,
-				 0,  0,  0,  0, 24, 25, 26, 19, 19, 19, 28, 29, 30,  0,  0,  0,
-				 0,  0,  0,  0, 24, 25, 34, 35, 35, 35, 34, 29, 30,  0,  0,  0,
-				 0,  0,  0,  0, 40, 41, 36, 36, 36, 36, 36, 40, 41,  0,  0,  0,
-				 0,  0,  0,  0, 48, 49, 36, 36, 36, 36, 36, 48, 49,  0,  0,  0,
-				 0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
+				0,  0,  0,  0,  8,  9, 10, 11, 19, 11, 12, 13, 14,  0,  0,  0,
+				0,  0,  0,  0, 16, 17, 18, 31, 19, 31, 20, 21, 22,  0,  0,  0,
+				0,  0,  0,  0, 24, 25, 26, 19, 19, 19, 28, 29, 30,  0,  0,  0,
+				0,  0,  0,  0, 24, 25, 26, 19, 19, 19, 28, 29, 30,  0,  0,  0,
+				0,  0,  0,  0, 24, 25, 26, 19, 19, 19, 28, 29, 30,  0,  0,  0,
+				0,  0,  0,  0, 24, 25, 34, 35, 35, 35, 34, 29, 30,  0,  0,  0,
+				0,  0,  0,  0, 40, 41, 36, 36, 36, 36, 36, 40, 41,  0,  0,  0,
+				0,  0,  0,  0, 48, 49, 36, 36, 36, 36, 36, 48, 49,  0,  0,  0,
+				0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
 		};
 
 		@Override
@@ -367,8 +364,8 @@ public class LastLevel extends Level {
 		}
 
 		private static final int[] map = new int[]{
-				 4,  4,  4,  4,  4,  4,  4,  5,  7,  3,  4,  4,  4,  4,  4,  4,
-				 0,  0,  0,  0,  0,  0,  0,  1, 15,  2,  0,  0,  0,  0,  0,  0,
+				4,  4,  4,  4,  4,  4,  4,  5,  7,  3,  4,  4,  4,  4,  4,  4,
+				0,  0,  0,  0,  0,  0,  0,  1, 15,  2,  0,  0,  0,  0,  0,  0,
 				-1, -1, -1, -1, -1, -1, -1, -1, 23, -1, -1, -1, -1, -1, -1, -1,
 				-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
 				-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,

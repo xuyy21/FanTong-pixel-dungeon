@@ -300,24 +300,25 @@ public class ChaoticCenser extends Trinket {
 
 	private static final float[][] GAS_CAT_CHANCES = new float[4][3];
 	static {
-		GAS_CAT_CHANCES[0] = new float[]{70, 25, 5};
-		GAS_CAT_CHANCES[1] = new float[]{60, 30, 10};
-		GAS_CAT_CHANCES[2] = new float[]{50, 35, 15};
-		GAS_CAT_CHANCES[3] = new float[]{40, 40, 20};
+		GAS_CAT_CHANCES[0] = new float[]{80, 10, 10};
+		GAS_CAT_CHANCES[1] = new float[]{67, 13, 20};
+		GAS_CAT_CHANCES[2] = new float[]{54, 16, 30};
+		GAS_CAT_CHANCES[3] = new float[]{40, 20, 40};
 	}
 
 	private static final HashMap<Class<? extends Blob>, Float> COMMON_GASSES = new HashMap<>();
 	static {
 		COMMON_GASSES.put(ToxicGas.class, 300f);
 		COMMON_GASSES.put(ConfusionGas.class, 300f);
-		COMMON_GASSES.put(Regrowth.class, 200f);
+		COMMON_GASSES.put(StenchGas.class, 200f);
 	}
 
+	//all non-harmful, don't scale as well as rares
 	private static final HashMap<Class<? extends Blob>, Float> UNCOMMON_GASSES = new HashMap<>();
 	static {
 		UNCOMMON_GASSES.put(StormCloud.class, 300f);
 		UNCOMMON_GASSES.put(SmokeScreen.class, 300f);
-		UNCOMMON_GASSES.put(StenchGas.class, 200f);
+		UNCOMMON_GASSES.put(Regrowth.class, 200f);
 	}
 
 	private static final HashMap<Class<? extends Blob>, Float> RARE_GASSES = new HashMap<>();

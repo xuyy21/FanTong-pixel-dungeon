@@ -197,13 +197,13 @@ public class Eye extends Mob {
 				int dmg = Random.NormalIntRange( 30, 50 );
 				dmg = Math.round(dmg * AscensionChallenge.statModifier(this));
 
-				//logic for fists or Yog-Dzewa taking 1/2 or 1/4 damage from aggression stoned minions
+				//logic for fists or Yog-Dzewa taking 1/5 or 1/10 damage from aggression stoned minions
 				if ( ch.buff(StoneOfAggression.Aggression.class) != null
 						&& ch.alignment == alignment
 						&& (Char.hasProp(ch, Property.BOSS) || Char.hasProp(ch, Property.MINIBOSS))){
-					dmg *= 0.5f;
+					dmg *= 0.2f;
 					if (ch instanceof YogDzewa){
-						dmg *= 0.5f;
+						dmg *= 0.1f;
 					}
 				}
 

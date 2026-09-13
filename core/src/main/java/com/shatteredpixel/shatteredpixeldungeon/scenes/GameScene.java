@@ -1253,12 +1253,12 @@ public class GameScene extends PixelScene {
 			synchronized (TargetedCell.cells) {
 				if (TargetedCell.cells.containsKey(pos)) {
 					cell = TargetedCell.cells.get(pos);
-				} else {
-					cell = (TargetedCell) scene.targetedCells.recycle(TargetedCell.class);
-
+					cell.reset(pos, Actor.now()+delay);
+					return cell;
 				}
-				cell.reset(pos, delay);
 			}
+			cell = (TargetedCell) scene.targetedCells.recycle(TargetedCell.class);
+			cell.reset(pos, Actor.now()+delay);
 			return cell;
 		} else {
 			return null;
@@ -1497,6 +1497,12 @@ public class GameScene extends PixelScene {
 		if (scene != null && scene.inventory != null && scene.inventory.visible){
 			lastOffset = new Point((int)scene.inventory.centerX() - uiCamera.width/2,
 					(int)scene.inventory.centerY() - uiCamera.height/2);
+		}
+	}
+
+	public static void nextWndOffset(Point ofs){
+		if (scene != null){
+			lastOffset = ofs;
 		}
 	}
 
@@ -1777,9 +1783,11 @@ public class GameScene extends PixelScene {
 	private static ArrayList<Object> getObjectsAtCell( int cell ){
 		ArrayList<Object> objects = new ArrayList<>();
 
-		if (Dungeon.level.heroFOV[cell] && cell != Dungeon.hero.pos) {
-			Mob mob = (Mob) Actor.findChar(cell);
-			if (mob != null) objects.add(mob);
+		Char ch = Actor.findChar(cell);
+		if (ch != null && ch != Dungeon.hero){
+			if (Dungeon.level.heroFOV[cell] || Char.hasProp(ch, Char.Property.OBJECT)){
+				objects.add(ch);
+			}
 		}
 
 		Heap heap = Dungeon.level.heaps.get(cell);

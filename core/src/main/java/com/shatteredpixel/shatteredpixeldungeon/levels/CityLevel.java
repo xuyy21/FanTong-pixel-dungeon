@@ -3,7 +3,7 @@
  * Copyright (C) 2012-2015 Oleg Dolya
  *
  * Shattered Pixel Dungeon
- * Copyright (C) 2014-2025 Evan Debenham
+ * Copyright (C) 2014-2026 Evan Debenham
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,18 +25,12 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClothArmor;
-import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.EscapeCrystal;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
-import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.CityPainter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
@@ -62,7 +56,6 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ImpSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
-import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
@@ -148,7 +141,8 @@ public class CityLevel extends RegularLevel {
 	public boolean activateTransition(Hero hero, LevelTransition transition) {
 		if (transition.type == LevelTransition.Type.BRANCH_EXIT) {
 
-			if (hero.buff(AscensionChallenge.class) != null
+			if ( Imp.Quest.isOld() || Imp.Quest.isCompleted() || !Imp.Quest.given()
+					|| hero.buff(AscensionChallenge.class) != null
 					|| hero.buff(LostInventory.class) != null){
 				return false;
 			}
@@ -165,12 +159,8 @@ public class CityLevel extends RegularLevel {
 						protected void onSelect(int index) {
 							if (index == 0){
 
-								//remove all buffs/debuffs which don't persist over revives
-								for (Buff b : hero.buffs()){
-									if (!b.revivePersists){
-										b.detach();
-									}
-								}
+								Dungeon.hero.live(); //clears all non-persist buffs, resets hunger/regen
+								hero.HP = hero.HT; //full heal
 
 								EscapeCrystal crystal = hero.belongings.getItem(EscapeCrystal.class);
 								if (crystal == null) {
@@ -202,7 +192,7 @@ public class CityLevel extends RegularLevel {
 	protected ArrayList<Room> initRooms() {
 		return Imp.Quest.spawn(super.initRooms());
 	}
-	
+
 	@Override
 	public String tileName( int tile ) {
 		switch (tile) {
@@ -217,7 +207,7 @@ public class CityLevel extends RegularLevel {
 				return super.tileName( tile );
 		}
 	}
-	
+
 	@Override
 	public String tileDesc(int tile) {
 		switch (tile) {
@@ -241,7 +231,7 @@ public class CityLevel extends RegularLevel {
 				return super.tileDesc( tile );
 		}
 	}
-	
+
 	@Override
 	public Group addVisuals() {
 		super.addVisuals();
@@ -319,29 +309,29 @@ public class CityLevel extends RegularLevel {
 
 
 	public static class Smoke extends Emitter {
-		
+
 		private int pos;
 
 		public static final Emitter.Factory factory = new Factory() {
-			
+
 			@Override
 			public void emit( Emitter emitter, int index, float x, float y ) {
 				SmokeParticle p = (SmokeParticle)emitter.recycle( SmokeParticle.class );
 				p.reset( x, y );
 			}
 		};
-		
+
 		public Smoke( int pos ) {
 			super();
-			
+
 			this.pos = pos;
-			
+
 			PointF p = DungeonTilemap.tileCenterToWorld( pos );
 			pos( p.x - 6, p.y - 4, 12, 12 );
-			
+
 			pour( factory, 0.2f );
 		}
-		
+
 		@Override
 		public void update() {
 			if (visible = (pos < Dungeon.level.heroFOV.length && Dungeon.level.heroFOV[pos])) {
@@ -349,25 +339,25 @@ public class CityLevel extends RegularLevel {
 			}
 		}
 	}
-	
+
 	public static final class SmokeParticle extends PixelParticle {
-		
+
 		public SmokeParticle() {
 			super();
-			
+
 			color( 0x000000 );
 			speed.set( Random.Float( -2, 4 ), -Random.Float( 3, 6 ) );
 		}
-		
+
 		public void reset( float x, float y ) {
 			revive();
-			
+
 			this.x = x;
 			this.y = y;
-			
+
 			left = lifespan = 2f;
 		}
-		
+
 		@Override
 		public void update() {
 			super.update();

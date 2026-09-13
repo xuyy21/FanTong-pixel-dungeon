@@ -516,14 +516,14 @@ public abstract class Char extends Actor {
 				dmg *= 0.67f;
 			}
 
-			//characters influenced by aggression deal 1/2 damage to bosses
+			//characters influenced by aggression deal 1/5 damage to bosses
 			if ( enemy.buff(StoneOfAggression.Aggression.class) != null
 					&& enemy.alignment == alignment
 					&& (Char.hasProp(enemy, Property.BOSS) || Char.hasProp(enemy, Property.MINIBOSS))){
 				dmg *= 0.5f;
 				//yog-dzewa specifically takes 1/4 damage
 				if (enemy instanceof YogDzewa){
-					dmg *= 0.5f;
+					dmg *= 0.2f;
 				}
 			}
 
@@ -634,7 +634,7 @@ public abstract class Char extends Actor {
 			
 			return true;
 			
-		} else {
+		} else if (!Char.hasProp(enemy, Property.OBJECT)) {
 
 			if (enemy.sprite != null){
 				if (hitMissIcon != -1){
@@ -657,6 +657,8 @@ public abstract class Char extends Actor {
 			
 			return false;
 			
+		} else {
+			return false;
 		}
 
 	}
@@ -893,7 +895,7 @@ public abstract class Char extends Actor {
 	}
 
 	//just as above, used to avoid excess calls to buffs()
-	private int cachedIncomingDOT = 0;
+	protected int cachedIncomingDOT = 0;
 	public boolean needsIncomingDOTUpdate = true;
 
 	public int incomingDOT(){
@@ -1566,6 +1568,9 @@ public abstract class Char extends Actor {
 		LARGE,
 		IMMOVABLE ( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(Vertigo.class) )),
+		//A character that is functionally an interactable object or piece of scenery
+		// (or a mimic that is effectively pretending to be one with the help of a mimic tooth)
+		OBJECT,
 		PLANT,
 		//A character that acts in an unchanging manner. immune to AI state debuffs or stuns/slows
 		STATIC( new HashSet<Class>(),

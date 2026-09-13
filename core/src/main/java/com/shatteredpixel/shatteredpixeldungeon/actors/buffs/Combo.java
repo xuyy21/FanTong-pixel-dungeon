@@ -90,13 +90,15 @@ public class Combo extends Buff implements ActionIndicator.Action {
 	public void hit( Char enemy ) {
 
 		count++;
-		comboTime = Math.max(comboTime, 5f);
+		if (comboTime <= 5f) {
+			comboTime = Math.max(comboTime, 5f);
+			initialComboTime = 5f;
+		}
 
 		if (!enemy.isAlive() || (enemy.buff(Corruption.class) != null && enemy.HP == enemy.HT)){
 			comboTime = 15f + 15f*((Hero)target).pointsInTalent(Talent.CLEAVE);
+			initialComboTime = comboTime;
 		}
-
-		initialComboTime = comboTime;
 
 		if ((getHighestMove() != null)) {
 
@@ -287,7 +289,7 @@ public class Combo extends Buff implements ActionIndicator.Action {
 	public void useMove(ComboMove move){
 		if (move == ComboMove.PARRY){
 			parryUsed = true;
-			comboTime = 5f;
+			comboTime = Math.max(comboTime, 5f);
 			Invisibility.dispel();
 			Buff.affect(target, ParryTracker.class, Actor.TICK);
 			((Hero)target).spendAndNext(Actor.TICK);

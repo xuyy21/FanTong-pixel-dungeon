@@ -272,8 +272,8 @@ public class SandalsOfNature extends Artifact {
 		public void charge() {
 			if (cursed || target.buff(MagicImmune.class) != null) return;
 			if (charge < chargeCap){
-				//0.75 charge per grass at +0, up to 1.5 at +10
-				float chargeGain = (3f + level())/4f;
+				//0.67 charge per grass at +0, up to 1.67 at +10
+				float chargeGain = (2f + level())/3f;
 				chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);
 				partialCharge += Math.max(0, chargeGain);
 				while (partialCharge >= 1){

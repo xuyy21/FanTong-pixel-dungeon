@@ -80,12 +80,12 @@ public class Ooze extends Buff implements Buff.DOTbuff {
 	public void set(float left){
 		this.left = left;
 		acted = false;
-		target.needsIncomingDOTUpdate = true;
+		if (target != null) target.needsIncomingDOTUpdate = true;
 	}
 
 	public void extend( float duration ) {
 		left += duration;
-		target.needsIncomingDOTUpdate = true;
+		if (target != null) target.needsIncomingDOTUpdate = true;
 	}
 
 	@Override
@@ -125,6 +125,12 @@ public class Ooze extends Buff implements Buff.DOTbuff {
 
 	public float left(){
 		return left;
+	}
+
+	@Override
+	public void detach() {
+		target.needsIncomingDOTUpdate = true;
+		super.detach();
 	}
 
 	@Override

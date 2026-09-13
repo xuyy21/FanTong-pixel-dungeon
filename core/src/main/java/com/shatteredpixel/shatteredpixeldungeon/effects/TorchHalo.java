@@ -56,8 +56,8 @@ public class TorchHalo extends Halo {
 			scale.set( phase * radius / RADIUS );
 			am = phase * brightness;
 		}
-		
-		point( target.x + target.width / 2, target.y + target.height / 2 );
+
+		point( target.x + target.width() / 2, target.y + target.height() / 2 );
 	}
 	
 	@Override

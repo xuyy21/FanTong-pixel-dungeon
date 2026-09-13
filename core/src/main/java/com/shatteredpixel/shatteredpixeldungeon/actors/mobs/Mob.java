@@ -92,6 +92,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -326,7 +327,7 @@ public abstract class Mob extends Char {
 	protected void processSwarmIntel( boolean enemyInFOV ){
 		if (alignment == Alignment.ENEMY && state == HUNTING
 				&& Dungeon.isChallenged(Challenges.SWARM_INTELLIGENCE)
-				&& enemyInFOV) {
+				&& enemyInFOV && enemy != null && enemy.alignment == Alignment.ALLY) {
 
 			if (timeSeenAt >= now()){
 				timeSeenAt = now()-1; //starts at 2
@@ -338,7 +339,7 @@ public abstract class Mob extends Char {
 						&& mob.paralysed <= 0
 						&& Dungeon.level.distance(pos, mob.pos) <= range
 						&& mob.state != mob.HUNTING) {
-					mob.beckon(enemy.pos);
+					mob.beckon(	enemy.pos);
 				}
 			}
 			Buff.affect( Dungeon.hero, SwarmIntelTracker.class );
@@ -993,6 +994,17 @@ public abstract class Mob extends Char {
 					Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(exp), FloatingText.EXPERIENCE);
 				}
 				Dungeon.hero.earnExp(exp, getClass());
+				//in the vault level we manually progress ring IDing. 5 enemies defeated to an ID
+				if (exp == 0 && Dungeon.level instanceof VaultLevel){
+					Item ring = Dungeon.hero.belongings.ring();
+					if (ring != null){
+						ring.onHeroGainExp(0.2f, Dungeon.hero);
+					}
+					Item misc = Dungeon.hero.belongings.misc();
+					if (misc instanceof Ring){
+						misc.onHeroGainExp(0.2f, Dungeon.hero);
+					}
+				}
 
 				if (Dungeon.hero.subClass == HeroSubClass.MONK){
 					Buff.affect(Dungeon.hero, MonkEnergy.class).gainEnergy(this);
@@ -1631,8 +1643,7 @@ public abstract class Mob extends Char {
 		}
 
 		@Override
-		//TODO balance this
-		//chance is 1 in (distance/2 + stealth) as base, but reduced if enemy was only just seen
+		//chance is 1 in (distance/2 + stealth) at base (classic wandering), but reduced if enemy was only just seen
 		protected float detectionChance( Char enemy ){
 			float chance = 1 / (distance( enemy ) / 2f + enemy.stealth());
 			if (investigatingTurns == 1 && chance <= 1){
@@ -1667,8 +1678,8 @@ public abstract class Mob extends Char {
 
 			float movementDir = PointF.angle(Dungeon.level.cellToPoint(previousPos), Dungeon.level.cellToPoint(pos))/PointF.G2R;;
 			float enemyDir = PointF.angle(Dungeon.level.cellToPoint(pos), Dungeon.level.cellToPoint(enemy.pos))/PointF.G2R;
-			//classic wandering detection if enemy is touching a 75 degree cone of vision
-			if (Math.abs(enemyDir - movementDir) <= 37.5f){
+			//classic wandering detection if enemy is touching a 75 degree cone of vision and within 6 tiles
+			if (Math.abs(enemyDir - movementDir) <= 37.5f && Dungeon.level.distance(pos, enemy.pos) <= 6){
 				return 1 / (distance( enemy ) / 2f + enemy.stealth());
 				//classic sleeping (i.e. default) detection if enemy is touching a 150 degree vision cone
 			} else if (Math.abs(enemyDir - movementDir) <= 75f){

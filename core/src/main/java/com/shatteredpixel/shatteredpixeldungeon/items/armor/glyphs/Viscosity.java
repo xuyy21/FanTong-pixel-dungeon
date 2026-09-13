@@ -129,7 +129,7 @@ public class Viscosity extends Glyph {
 				postpone(TICK);
 			}
 			this.damage += damage;
-			target.needsIncomingDOTUpdate = true;
+			if (target != null) target.needsIncomingDOTUpdate = true;
 		}
 		
 		@Override
@@ -173,6 +173,12 @@ public class Viscosity extends Glyph {
 
 		public int getDamage(){
 			return damage;
+		}
+
+		@Override
+		public void detach() {
+			target.needsIncomingDOTUpdate = true;
+			super.detach();
 		}
 
 		@Override

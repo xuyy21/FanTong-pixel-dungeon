@@ -38,6 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.food.ChargrilledMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.FrozenCarpaccio;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
+import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -120,8 +121,8 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 				hero.damage( damage, this );
 				burnIncrement++;
 
-				//at 4+ turns, there is a (turns-3)/3 chance an item burns
-				if (Random.Int(3) < (burnIncrement - 3)){
+				//...except in the vault level, as the player can't access the scroll holder there
+				if (Random.Int(3) < (burnIncrement - 3) && !(Dungeon.level instanceof VaultLevel)){
 					burnIncrement = 0;
 
 					ArrayList<Item> burnable = new ArrayList<>();
@@ -186,7 +187,13 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 		
 		return true;
 	}
-	
+
+	@Override
+	public void detach() {
+		target.needsIncomingDOTUpdate = true;
+		super.detach();
+	}
+
 	public void reignite( Char ch ) {
 		reignite( ch, DURATION );
 	}
@@ -207,14 +214,18 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 				}
 			}
 		}
-		if (left < duration) left = duration;
+		if (left < duration) {
+			left = duration;
+			ch.needsIncomingDOTUpdate = true;
+		}
 		acted = false;
 	}
 
 	public void extend( float duration ) {
 		left += duration;
+		if (target != null) target.needsIncomingDOTUpdate = true;
 	}
-	
+
 	@Override
 	public int icon() {
 		return BuffIndicator.FIRE;

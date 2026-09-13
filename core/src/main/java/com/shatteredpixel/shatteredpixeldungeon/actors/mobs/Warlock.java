@@ -122,11 +122,11 @@ public class Warlock extends Mob {
 			int dmg = Random.NormalIntRange( 12, 18 );
 			dmg = Math.round(dmg * AscensionChallenge.statModifier(this));
 
-			//logic for DK taking 1/2 damage from aggression stoned minions
+			//logic for DK taking 1/5 damage from aggression stoned minions
 			if ( enemy.buff(StoneOfAggression.Aggression.class) != null
 					&& enemy.alignment == alignment
 					&& (Char.hasProp(enemy, Property.BOSS) || Char.hasProp(enemy, Property.MINIBOSS))){
-				dmg *= 0.5f;
+				dmg *= 0.2f;
 			}
 
 			enemy.damage( dmg, new DarkBolt() );

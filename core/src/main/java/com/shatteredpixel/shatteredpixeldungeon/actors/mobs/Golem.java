@@ -82,7 +82,7 @@ public class Golem extends Mob {
 
 	@Override
 	public void rollToDropLoot() {
-		Imp.Quest.oldprocess( this );
+		Imp.Quest.oldProcess( this );
 		super.rollToDropLoot();
 	}
 

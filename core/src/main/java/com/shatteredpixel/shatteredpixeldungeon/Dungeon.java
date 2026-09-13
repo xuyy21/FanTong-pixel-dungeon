@@ -313,10 +313,6 @@ public class Dungeon {
 		if (branch == 0) {
 			switch (depth) {
 				case 1:
-					if (SPDSettings.testing()){
-						level = new PrisonBossLevel_Warden();
-						break;
-					}
 				case 2:
 				case 3:
 				case 4:

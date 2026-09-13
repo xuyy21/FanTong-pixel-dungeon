@@ -103,7 +103,6 @@ public class Implement extends Item {
             actions.add(AC_CAST);
             actions.add(AC_TEST);
             actions.add(AC_BRAKE);
-            actions.add(AC_LOAD);
         }
         return actions;
     }

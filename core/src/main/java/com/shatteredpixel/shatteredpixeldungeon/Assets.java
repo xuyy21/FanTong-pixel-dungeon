@@ -371,6 +371,8 @@ public class Assets {
 		public static final String CHOMPER 	= "sprites/chomper.png";
 		public static final String HEAVEN_EYE		= "sprites/heaven_eye.png";
 		public static final String MANDRAKE	= "sprites/mandrake.png";
+		public static final String MIRROR_GNOLL = "sprites/mirrorgnoll.png";
+		public static final String MUSHMEN = "sprites/mushmen.png";
 		public static final String PLANTMONSTER 	= "sprites/plantmonster.png";
 		public static final String PHANTOM	= "sprites/phantom.png";
 		public static final String PRISON_WARDEN = "sprites/prison_warden.png";

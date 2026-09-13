@@ -82,6 +82,6 @@ public class WndImpOld extends Window {
 		
 		imp.flee();
 		
-		Imp.Quest.oldcomplete();
+		Imp.Quest.oldComplete();
 	}
 }

@@ -243,9 +243,6 @@ public class PrisonBossLevel_Warden extends PrisonLevel{
                 }
             }
 
-            //no more than one trap every 5 valid tiles.
-            nTraps = Math.min(nTraps, validCells.size()/5);
-
             for (int i = 0; i < nTraps; i++) {
 
                 Trap trap = Reflection.newInstance(trapClasses[Random.chances( trapChances )]);

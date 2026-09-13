@@ -23,11 +23,41 @@ import java.util.ArrayList;
 
 public class v0_5_X_FTChanges {
     public static void addAllChanges( ArrayList<ChangeInfo> changeInfos ) {
+        add_v0_5_5_Changes(changeInfos);
         add_v0_5_4_Changes(changeInfos);
         add_v0_5_3_Changes(changeInfos);
         add_v0_5_2_Changes(changeInfos);
         add_v0_5_1_Changes(changeInfos);
         add_v0_5_0_Changes(changeInfos);
+    }
+
+    public static void add_v0_5_5_Changes(ArrayList<ChangeInfo> changeInfos ) {
+        ChangeInfo changes = new ChangeInfo("v0.5.5", true, "");
+        changes.hardlight(Window.TITLE_COLOR);
+        changeInfos.add(changes);
+
+        changes.addButton(new ChangeButton(Icons.get(Icons.SHPX), "同步破碎地牢V4.0.0",
+                "同步了破碎的像素地牢V4.0.0的更新内容。不过有一小部分改动未合入，如下所示：\n\n" +
+                        "- 部分物品的贴图修改，如药剂，卷轴，种子，飞镖。\n" +
+                        "- 小恶魔任务支线中种子掉落概率下降的改动。\n" +
+                        "- 不能踩枯萎的草触发树肤韧甲以及树肤韧甲数值降低的改动，但是合入了踩植物触发的改动。\n" +
+                        "- 不动如山必须纹章触发的改动。\n" +
+                        "- 幻象裂镜生成的物品更加透明的改动。\n" +
+                        "- 疾速戒指的数值削弱的改动。\n" +
+                        "- 敌意符石对BOSS无效的改动。现在在饭桶地牢中依旧有效，但是期间敌人对BOSS的伤害从原来的50%进一步降低到20%。"));
+
+        changes.addButton(new ChangeButton(new Image(Assets.Sprites.SPINNER, 144, 0, 16, 16), Messages.get(ChangesScene.class, "bugfixes"),
+                "修复了附魔物品在地上或背包格子中不闪光的BUG。\n\n" +
+                        "修复了发芽土豆在有全面净化BUFF时导致闪退的BUG。\n\n" +
+                        "给被静止力场作用的敌人额外添加无敌，以免在静止期间可以被远程攻击。\n\n" +
+                        "修复阴拒阳留在未触发概率时可以享受+1距离而照样造成伤害\n\n" +
+                        "修缮不息之怒的文本的数值错误。修缮不朽骤雨的文本表述，濒死狂暴也需要怒气才能使用。\n\n" +
+                        "修复了在已有转职时典狱长不掉落钥匙的BUG。\n\n" +
+                        "修复了典狱长一阶段时击杀骷髅也进行计数的BUG。\n\n" +
+                        "采用了Ling对于安全键盘输入问题的一个补丁。"));
+
+        changes.addButton( new ChangeButton(new ItemSprite(ItemSpriteSheet.ARTIFACT_SHOES), "自然之履",
+                "合入了破碎地牢对于自然之履的充能速度改动，在0~+10级时为0.5~1.5充能每次踩草。但是为了补偿种子种在自身对自然之履的独特性削弱，改为了0.67~1.67充能每次踩草。"));
     }
 
     public static void add_v0_5_4_Changes(ArrayList<ChangeInfo> changeInfos ) {

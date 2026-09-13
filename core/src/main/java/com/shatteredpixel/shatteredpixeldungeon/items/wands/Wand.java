@@ -261,10 +261,11 @@ public abstract class Wand extends Item {
 			charger = null;
 		}
 	}
-	
-	public void level( int value) {
+
+	public Item level( int value) {
 		super.level( value );
 		updateLevel();
+		return this;
 	}
 	
 	@Override

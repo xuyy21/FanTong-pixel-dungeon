@@ -44,7 +44,7 @@ public class Bulk extends Armor.Glyph {
 				(Dungeon.level.map[owner.pos] != Terrain.DOOR && Dungeon.level.map[owner.pos] != Terrain.OPEN_DOOR )) {
 			return 1;
 		} else {
-			if (owner.sprite != null){
+			if (owner.sprite != null && owner.sprite.visible){
 				owner.sprite.emitter().startDelayed(ShadowParticle.UP, 0.02f, 5, 0.05f);
 			}
 			return 1/3f * genericProcChanceMultiplier(owner);

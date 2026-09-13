@@ -117,6 +117,7 @@ public class CursingTrap extends Trap {
 			if (a.glyph == null){
 				a.inscribe(Armor.Glyph.randomCurse());
 			}
+			Item.updateQuickslot();
 		}
 	}
 }

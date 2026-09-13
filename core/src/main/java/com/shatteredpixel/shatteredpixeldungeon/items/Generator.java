@@ -757,7 +757,8 @@ public class Generator {
 			case ARTIFACT:
 				Item item = randomArtifact();
 				//if we're out of artifacts, return a ring instead.
-				return item != null ? item : random(Category.RING);
+				//do not use decks for that ring, as the # of artifacts genned can vary by gameplay
+				return item != null ? item : randomUsingDefaults(Category.RING);
 			case IMPLEMENT:
 				Item item2 = randomImplement();
 				//if we're out of implements, return a ring instead.

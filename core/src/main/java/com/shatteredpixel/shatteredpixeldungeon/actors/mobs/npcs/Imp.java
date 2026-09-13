@@ -3,7 +3,7 @@
  * Copyright (C) 2012-2015 Oleg Dolya
  *
  * Shattered Pixel Dungeon
- * Copyright (C) 2014-2025 Evan Debenham
+ * Copyright (C) 2014-2026 Evan Debenham
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,9 +29,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Golem;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Monk;
+import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.PlateArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.DwarfToken;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest.AmbitiousImpRoom;
@@ -46,6 +50,7 @@ import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
+import java.util.Collection;
 
 public class Imp extends NPC {
 
@@ -68,6 +73,7 @@ public class Imp extends NPC {
 			die(null);
 			return true;
 		}
+
 		//extra logic in case imp is holding the quest reward
 		if (Quest.isCompleted() && Quest.reward != null){
 			Dungeon.level.drop(Quest.reward, pos);
@@ -75,7 +81,7 @@ public class Imp extends NPC {
 			Quest.reward = null;
 		}
 
-		if (Quest.isCompleted() && Quest.score > 1500
+		if (Quest.isCompleted() && Quest.score > 2000
 				&& fieldOfView != null && !fieldOfView[Dungeon.hero.pos]){
 			flee();
 		} else if (!Quest.given && Dungeon.level.visited[pos]) {
@@ -144,7 +150,6 @@ public class Imp extends NPC {
 				Quest.given = true;
 				Quest.completed = false;
 			}
-
 		} else {
 			if (!Quest.given()){
 				Game.runOnRenderThread(new Callback() {
@@ -166,9 +171,9 @@ public class Imp extends NPC {
 			} else if (!Quest.isCompleted()) {
 				tell(Messages.get(Imp.this, "quest_in_progress"));
 			} else {
-				if (Quest.score < 1500){
+				if (Quest.score <= 2000){
 					tell(Messages.get(Imp.this, "quest_completed_bad"));
-				} else if (Quest.score < 2500){
+				} else if (Quest.score < 4000){
 					tell(Messages.get(Imp.this, "quest_completed_good"));
 				} else {
 					tell(Messages.get(Imp.this, "quest_completed_great"));
@@ -187,7 +192,7 @@ public class Imp extends NPC {
 			}
 		});
 	}
-	
+
 	public void flee() {
 		
 		yell( Messages.get(this, "cya", Messages.titleCase(Dungeon.hero.name())) );
@@ -197,7 +202,9 @@ public class Imp extends NPC {
 	}
 
 	public static class Quest {
+
 		private static boolean spawned;
+
 		//variables exclusive to old, pre-4.0.0 Imp quest
 		private static boolean oldQuest = false;
 		private static boolean alternative; //true= golems, false = monks
@@ -205,9 +212,12 @@ public class Imp extends NPC {
 		//variables shared by both quests
 		private static boolean given;
 		private static boolean completed;
-		public static Item reward;
+		public static Item reward; //just used to hold the reward if her's inventory is full in new version
 
 		//variacles exclusive to new quest
+		public static ArrayList<Item> rewardOptions = new ArrayList<>();
+		public static int hazardFreebies; //player gets two free hits from hazards before they start penalizing score
+		public static boolean mirrorUsed = false;
 		private static int score; //Not the score used in rankings! This score has no penalty applied
 		
 		public static void reset() {
@@ -216,9 +226,11 @@ public class Imp extends NPC {
 			completed = false;
 
 			reward = null;
+			hazardFreebies = 2;
+			mirrorUsed = false;
 			score = 0;
 		}
-
+		
 		private static final String NODE        = "demon";
 
 		private static final String SPAWNED     = "spawned";
@@ -230,7 +242,11 @@ public class Imp extends NPC {
 		private static final String GIVEN       = "given";
 		private static final String COMPLETED   = "completed";
 
+		private static final String HAZRD_FREEBIES = "hazard_freebies";
 		private static final String SCORE       = "score";
+		private static final String REWARD_OPTIONS = "reward_options";
+		private static final String MIRROR_USED = "mirror_used";
+
 		
 		public static void storeInBundle( Bundle bundle ) {
 			
@@ -245,7 +261,11 @@ public class Imp extends NPC {
 				node.put( GIVEN, given );
 				node.put( COMPLETED, completed );
 				node.put( REWARD, reward );
+
+				node.put( HAZRD_FREEBIES, hazardFreebies );
 				node.put( SCORE, score );
+				node.put( REWARD_OPTIONS, rewardOptions );
+				node.put( MIRROR_USED, mirrorUsed );
 			}
 			
 			bundle.put( NODE, node );
@@ -256,6 +276,7 @@ public class Imp extends NPC {
 			Bundle node = bundle.getBundle( NODE );
 			
 			if (!node.isNull() && (spawned = node.getBoolean( SPAWNED ))) {
+
 				if (node.contains( OLD_QUEST )){
 					oldQuest = node.getBoolean( OLD_QUEST );
 				} else {
@@ -263,14 +284,19 @@ public class Imp extends NPC {
 				}
 				if (oldQuest){
 					alternative	= node.getBoolean( ALTERNATIVE );
-					reward = (Ring)node.get( REWARD );
 					score = 0;
+					rewardOptions.clear();
+					mirrorUsed = false;
 				} else {
 					alternative = false;
+					hazardFreebies = node.getInt( HAZRD_FREEBIES );
+					mirrorUsed = node.getBoolean( MIRROR_USED );
 					score = node.getInt( SCORE );
+					rewardOptions = new ArrayList<>((Collection<Item>) (Collection<?>) node.getCollection( REWARD_OPTIONS ));
 				}
 
 				reward = (Item)node.get( REWARD );
+				
 				given = node.getBoolean( GIVEN );
 				completed = node.getBoolean( COMPLETED );
 			}
@@ -287,6 +313,44 @@ public class Imp extends NPC {
 				score = 0;
 				
 				given = false;
+				mirrorUsed = false;
+
+				rewardOptions.clear();
+				Item artif = Generator.randomArtifact();
+				//generate a ring instead
+				if (artif != null){
+					((Artifact)artif.identify(false)).transferUpgrade(5);
+				} else {
+					artif = Generator.random(Generator.Category.RING);
+					//we delay the ID on rings until the boss is defeated
+					artif.level(Random.IntRange(2, 4));
+				}
+				rewardOptions.add(artif);
+
+				Item ring;
+				do {
+					ring = Generator.random(Generator.Category.RING);
+				} while (ring.getClass() == artif.getClass()); //rare cases of the same kind of ring twice
+				//we delay the ID on rings until the boss is defeated
+				ring.level(Random.IntRange(2, 4));
+				rewardOptions.add(ring);
+
+				if (Random.Int(2) == 0) {
+					rewardOptions.add(((Weapon)Generator.random(Generator.Category.WEP_T5)).enchant().identify(false).level(Random.IntRange(2, 4)));
+					rewardOptions.add(((Weapon)Generator.random(Generator.Category.MIS_T4)).enchant().identify(false).level(Random.IntRange(3, 5)));
+				} else {
+					rewardOptions.add(((Weapon)Generator.random(Generator.Category.MIS_T5)).enchant().identify(false).level(Random.IntRange(2, 4)));
+					rewardOptions.add(((Weapon)Generator.random(Generator.Category.WEP_T4)).enchant().identify(false).level(Random.IntRange(3, 5)));
+				}
+				rewardOptions.add(new PlateArmor().inscribe().identify(false).level(Random.IntRange(2, 4)));
+				Wand w = (Wand) Generator.random(Generator.Category.WAND);
+				w.identify(false).level(Random.IntRange(2, 4));
+				w.curCharges = w.maxCharges;
+				rewardOptions.add(w);
+
+				for (Item i : rewardOptions){
+					i.cursed = false;
+				}
 			}
 
 			return rooms;
@@ -299,9 +363,9 @@ public class Imp extends NPC {
 		public static boolean isOld(){
 			return oldQuest;
 		}
-		
-		public static void oldprocess( Mob mob ) {
-			if (spawned && given && !completed && Dungeon.depth != 20) {
+
+		public static void oldProcess( Mob mob ) {
+			if (spawned && oldQuest && given && !completed && Dungeon.depth != 20) {
 				if ((alternative && mob instanceof Monk) ||
 					(!alternative && mob instanceof Golem)) {
 					
@@ -310,7 +374,7 @@ public class Imp extends NPC {
 			}
 		}
 		
-		public static void oldcomplete() {
+		public static void oldComplete() {
 			reward = null;
 			completed = true;
 
@@ -318,11 +382,11 @@ public class Imp extends NPC {
 			Notes.remove( Notes.Landmark.IMP );
 		}
 
-		public static void complete(){
+		public static void complete( int score ){
 			completed = true;
 
-			score = 4000; //TODO
-			Statistics.questScores[3] = 4000; //TODO
+			Imp.Quest.score = score;
+			Statistics.questScores[3] += score;
 			Notes.remove( Notes.Landmark.IMP );
 		}
 		
@@ -331,7 +395,7 @@ public class Imp extends NPC {
 		}
 
 		public static boolean earnedShop() {
-			return completed && (oldQuest || score >= 2000);
+			return completed && (oldQuest || score > 2000);
 		}
 	}
 }

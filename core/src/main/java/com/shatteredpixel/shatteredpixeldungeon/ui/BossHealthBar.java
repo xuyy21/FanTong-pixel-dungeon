@@ -3,7 +3,7 @@
  * Copyright (C) 2012-2015 Oleg Dolya
  *
  * Shattered Pixel Dungeon
- * Copyright (C) 2014-2025 Evan Debenham
+ * Copyright (C) 2014-2026 Evan Debenham
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -165,6 +165,11 @@ public class BossHealthBar extends Component {
 		}
 
 		int paneSize = large ? 30 : 16;
+
+		if (skull.height() > 24 || skull.width() > 24){
+			skull.scale.set(skull.scale.x * PixelScene.align(24f/Math.max(skull.width(), skull.height())));
+		}
+
 		skull.x = bar.x + (paneSize - skull.width())/2f;
 		skull.y = bar.y + (paneSize - skull.height())/2f;
 	}
@@ -226,7 +231,24 @@ public class BossHealthBar extends Component {
 	}
 
 	public static void assignBoss(Mob boss){
-		if (BossHealthBar.boss == boss) {
+		assignBoss(boss, false);
+	}
+
+	public static void assignBoss(Mob boss, boolean forceSpriteRefresh){
+		if (BossHealthBar.boss == boss && instance != null) {
+			//re-assign sprite if it has changed
+			if (forceSpriteRefresh && instance.large){
+				ShatteredPixelDungeon.runOnRenderThread(new Callback() {
+					@Override
+					public void call() {
+						instance.remove(instance.skull);
+						instance.skull.destroy();
+						instance.skull = boss.sprite();
+						instance.add(instance.skull);
+						instance.layout();
+					}
+				});
+			}
 			return;
 		}
 		BossHealthBar.boss = boss;
@@ -258,7 +280,7 @@ public class BossHealthBar extends Component {
 			});
 		}
 	}
-	
+
 	public static boolean isAssigned(){
 		return boss != null && boss.isAlive() && Dungeon.level.mobs.contains(boss);
 	}

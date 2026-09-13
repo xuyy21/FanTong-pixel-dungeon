@@ -3,7 +3,7 @@
  * Copyright (C) 2012-2015 Oleg Dolya
  *
  * Shattered Pixel Dungeon
- * Copyright (C) 2014-2025 Evan Debenham
+ * Copyright (C) 2014-2026 Evan Debenham
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundlable;
@@ -35,7 +36,7 @@ import com.watabou.utils.SparseArray;
 import java.util.HashSet;
 
 public abstract class Actor implements Bundlable {
-	
+
 	public static final float TICK	= 1f;
 
 	private float time;
@@ -75,7 +76,7 @@ public abstract class Actor implements Bundlable {
 	public void spendToWhole(){
 		time = (float)Math.ceil(time);
 	}
-	
+
 	protected void postpone( float time ) {
 		if (this.time < now + time) {
 			this.time = now + time;
@@ -86,7 +87,7 @@ public abstract class Actor implements Bundlable {
 			}
 		}
 	}
-	
+
 	public float cooldown() {
 		return time - now;
 	}
@@ -103,13 +104,18 @@ public abstract class Actor implements Bundlable {
 	public void timeToNow() {
 		time = now;
 	}
-	
+
+	//used when now is being cleared as a part of statix fixTime()
+	public void fixTime(float decrement){
+		time -= decrement;
+	}
+
 	protected void diactivate() {
 		time = Float.MAX_VALUE;
 	}
-	
+
 	protected void onAdd() {}
-	
+
 	protected void onRemove() {}
 
 	private static final String TIME    = "time";
@@ -143,7 +149,7 @@ public abstract class Actor implements Bundlable {
 	// **********************
 	// *** Static members ***
 	// **********************
-	
+
 	private static HashSet<Actor> all = new HashSet<>();
 	private static HashSet<Char> chars = new HashSet<>();
 	private static volatile Actor current;
@@ -152,13 +158,13 @@ public abstract class Actor implements Bundlable {
 	private static int nextID = 1;
 
 	private static float now = 0;
-	
+
 	public static float now(){
 		return now;
 	}
-	
+
 	public static synchronized void clear() {
-		
+
 		now = 0;
 
 		all.clear();
@@ -168,9 +174,9 @@ public abstract class Actor implements Bundlable {
 	}
 
 	public static synchronized void fixTime() {
-		
+
 		if (all.isEmpty()) return;
-		
+
 		float min = Float.MAX_VALUE;
 		for (Actor a : all) {
 			if (a.time < min) {
@@ -182,19 +188,20 @@ public abstract class Actor implements Bundlable {
 		//So that turns always align with a whole number
 		min = (int)min;
 		for (Actor a : all) {
-			a.time -= min;
+			a.fixTime(min);
 		}
+		TargetedCell.fixTime(min);
 
 		if (Dungeon.hero != null && all.contains( Dungeon.hero )) {
 			Statistics.duration += min;
 		}
 		now -= min;
 	}
-	
+
 	public static void init() {
-		
+
 		add( Dungeon.hero );
-		
+
 		for (Mob mob : Dungeon.level.mobs) {
 			add( mob );
 		}
@@ -203,11 +210,11 @@ public abstract class Actor implements Bundlable {
 		for (Mob mob : Dungeon.level.mobs) {
 			mob.restoreEnemy();
 		}
-		
+
 		for (Blob blob : Dungeon.level.blobs.values()) {
 			add( blob );
 		}
-		
+
 		current = null;
 	}
 
@@ -238,16 +245,16 @@ public abstract class Actor implements Bundlable {
 	public static int curActorPriority() {
 		return current != null ? current.actPriority : HERO_PRIO;
 	}
-	
+
 	public static boolean keepActorThreadAlive = true;
-	
+
 	public static void process() {
-		
+
 		boolean doNext;
 		boolean interrupted = false;
 
 		do {
-			
+
 			current = null;
 			if (!interrupted && !Game.switchingScene()) {
 				float earliest = Float.MAX_VALUE;
@@ -261,6 +268,7 @@ public abstract class Actor implements Bundlable {
 							earliest = actor.time;
 							current = actor;
 						}
+
 					}
 				}
 			}
@@ -283,9 +291,9 @@ public abstract class Actor implements Bundlable {
 						interrupted = true;
 					}
 				}
-				
+
 				interrupted = interrupted || Thread.interrupted();
-				
+
 				if (interrupted){
 					doNext = false;
 					current = null;
@@ -302,9 +310,9 @@ public abstract class Actor implements Bundlable {
 
 			if (!doNext){
 				synchronized (Thread.currentThread()) {
-					
+
 					interrupted = interrupted || Thread.interrupted();
-					
+
 					if (interrupted){
 						current = null;
 						interrupted = false;
@@ -312,7 +320,7 @@ public abstract class Actor implements Bundlable {
 
 					//signals to the gamescene that actor processing is finished for now
 					Thread.currentThread().notify();
-					
+
 					try {
 						Thread.currentThread().wait();
 					} catch (InterruptedException e) {
@@ -323,17 +331,17 @@ public abstract class Actor implements Bundlable {
 
 		} while (keepActorThreadAlive);
 	}
-	
+
 	public static void add( Actor actor ) {
 		add( actor, now );
 	}
-	
+
 	public static void addDelayed( Actor actor, float delay ) {
 		add( actor, now + Math.max(delay, 0) );
 	}
-	
+
 	private static synchronized void add( Actor actor, float time ) {
-		
+
 		if (all.contains( actor )) {
 			return;
 		}
@@ -343,7 +351,7 @@ public abstract class Actor implements Bundlable {
 		all.add( actor );
 		actor.time += time;
 		actor.onAdd();
-		
+
 		if (actor instanceof Char) {
 			Char ch = (Char)actor;
 			chars.add( ch );
@@ -352,9 +360,9 @@ public abstract class Actor implements Bundlable {
 			}
 		}
 	}
-	
+
 	public static synchronized void remove( Actor actor ) {
-		
+
 		if (actor != null) {
 			all.remove( actor );
 			chars.remove( actor );
@@ -374,7 +382,7 @@ public abstract class Actor implements Bundlable {
 			b.spendConstant(time);
 		}
 	}
-	
+
 	public static synchronized Char findChar( int pos ) {
 		for (Char ch : chars){
 			if (ch.pos == pos)

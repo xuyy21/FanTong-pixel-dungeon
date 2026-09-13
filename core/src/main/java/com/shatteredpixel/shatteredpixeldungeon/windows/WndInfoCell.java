@@ -3,7 +3,7 @@
  * Copyright (C) 2012-2015 Oleg Dolya
  *
  * Shattered Pixel Dungeon
- * Copyright (C) 2014-2025 Evan Debenham
+ * Copyright (C) 2014-2026 Evan Debenham
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -34,9 +34,9 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.watabou.noosa.Image;
 
 public class WndInfoCell extends Window {
-	
+
 	private static final float GAP	= 2;
-	
+
 	private static final int WIDTH = 120;
 
 	public static Image cellImage( int cell ){
@@ -53,8 +53,18 @@ public class WndInfoCell extends Window {
 		for (CustomTilemap i : Dungeon.level.customTiles){
 			if ((x >= i.tileX && x < i.tileX+i.tileW) &&
 					(y >= i.tileY && y < i.tileY+i.tileH)){
-				if ((customImage = i.image(x - i.tileX, y - i.tileY)) != null) {
-					break;
+				if (i.image(x - i.tileX, y - i.tileY) != null) {
+					customImage = i.image(x - i.tileX, y - i.tileY);
+				}
+			}
+		}
+		if (customImage == null){
+			for (CustomTilemap i : Dungeon.level.customTerrain){
+				if ((x >= i.tileX && x < i.tileX+i.tileW) &&
+						(y >= i.tileY && y < i.tileY+i.tileH)){
+					if (i.image(x - i.tileX, y - i.tileY) != null) {
+						customImage = i.image(x - i.tileX, y - i.tileY);
+					}
 				}
 			}
 		}
@@ -82,12 +92,23 @@ public class WndInfoCell extends Window {
 			if ((x >= i.tileX && x < i.tileX+i.tileW) &&
 					(y >= i.tileY && y < i.tileY+i.tileH)){
 				if (i.image(x - i.tileX, y - i.tileY) != null) {
-					x -= i.tileX;
-					y -= i.tileY;
 					customTile = i;
-					break;
 				}
 			}
+		}
+		if (customTile == null){
+			for (CustomTilemap i : Dungeon.level.customTerrain){
+				if ((x >= i.tileX && x < i.tileX+i.tileW) &&
+						(y >= i.tileY && y < i.tileY+i.tileH)){
+					if (i.image(x - i.tileX, y - i.tileY) != null) {
+						customTile = i;
+					}
+				}
+			}
+		}
+		if (customTile != null){
+			x -= customTile.tileX;
+			y -= customTile.tileY;
 		}
 
 		if (customTile != null && customTile.name(x, y) != null){
@@ -96,9 +117,9 @@ public class WndInfoCell extends Window {
 			return Dungeon.level.tileName(Dungeon.level.map[cell]);
 		}
 	}
-	
+
 	public WndInfoCell( int cell ) {
-		
+
 		super();
 
 		CustomTilemap customTile = null;
@@ -108,14 +129,24 @@ public class WndInfoCell extends Window {
 			if ((x >= i.tileX && x < i.tileX+i.tileW) &&
 					(y >= i.tileY && y < i.tileY+i.tileH)){
 				if (i.image(x - i.tileX, y - i.tileY) != null) {
-					x -= i.tileX;
-					y -= i.tileY;
 					customTile = i;
-					break;
 				}
 			}
 		}
-
+		if (customTile == null){
+			for (CustomTilemap i : Dungeon.level.customTerrain){
+				if ((x >= i.tileX && x < i.tileX+i.tileW) &&
+						(y >= i.tileY && y < i.tileY+i.tileH)){
+					if (i.image(x - i.tileX, y - i.tileY) != null) {
+						customTile = i;
+					}
+				}
+			}
+		}
+		if (customTile != null){
+			x -= customTile.tileX;
+			y -= customTile.tileY;
+		}
 
 		String desc = "";
 
@@ -150,11 +181,11 @@ public class WndInfoCell extends Window {
 				desc += blob.tileDesc();
 			}
 		}
-		
+
 		info.text( desc.length() == 0 ? Messages.get(this, "nothing") : desc );
 		info.maxWidth(WIDTH);
 		info.setPos(titlebar.left(), titlebar.bottom() + 2*GAP);
-		
+
 		resize( WIDTH, (int)info.bottom()+2 );
 	}
 }

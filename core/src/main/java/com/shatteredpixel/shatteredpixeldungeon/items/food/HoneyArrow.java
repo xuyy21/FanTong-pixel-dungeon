@@ -47,8 +47,7 @@ public class HoneyArrow extends Food{
 
         public static void heal(Char ch) {
             Healing healing = Buff.affect(ch, Healing.class);
-            healing.setHeal((int) (0.3f * ch.HT), 0.5f, 0);
-            healing.applyVialEffect();
+            healing.setHeal((int) (0.3f * ch.HT), 0.5f, 0, true);
         }
     }
 

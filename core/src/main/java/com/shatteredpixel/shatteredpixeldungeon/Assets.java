@@ -102,6 +102,8 @@ public class Assets {
 
 		public static final String RADIAL_MENU      = "interfaces/radial_menu.png";
 
+		public static final String CHANGE_ICONS    = "interfaces/change_icons.png";
+
 		public static final String RUNES_ICON 		= "interfaces/runes_icon.png";
 	}
 

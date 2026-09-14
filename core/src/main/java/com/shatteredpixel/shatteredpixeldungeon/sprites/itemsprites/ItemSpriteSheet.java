@@ -720,7 +720,7 @@ public class ItemSpriteSheet {
 		assignItemRect(PIRANHAPOT,14, 13);
 	}
 
-	private static final int SPELLS         =                               xy(1, 28);  //16 slots
+	private static final int SPELLS         =                               xy(1, 41);  //16 slots
 	public static final int WILD_ENERGY     = SPELLS+0;
 	public static final int PHASE_SHIFT     = SPELLS+1;
 	public static final int TELE_GRAB       = SPELLS+2;
@@ -751,9 +751,9 @@ public class ItemSpriteSheet {
 		assignItemRect(CURSE_INFUSE,    10, 16);
 		assignItemRect(MAGIC_INFUSE,    10, 14);
 		assignItemRect(ALCHEMIZE,       12, 12);
-		assignItemRect(RECYCLE,         10, 16);
+		assignItemRect(RECYCLE,         12, 13);
 
-		assignItemRect(RECLAIM_TRAP,    10, 16);
+		assignItemRect(RECLAIM_TRAP,    14, 11);
 		assignItemRect(RETURN_BEACON,    8, 16);
 		assignItemRect(SUMMON_ELE,       8, 16);
 		assignItemRect(SUMMON_ELE_FIRE,  8, 16);

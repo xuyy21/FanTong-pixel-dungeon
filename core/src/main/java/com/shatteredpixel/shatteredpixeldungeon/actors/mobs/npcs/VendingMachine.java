@@ -46,6 +46,7 @@ public class VendingMachine extends NPC{
         spriteClass = VendingMachineSprite.class;
 
         properties.add(Property.IMMOVABLE);
+        properties.add(Property.OBJECT);
     }
 
     private int buy_counts = 0;

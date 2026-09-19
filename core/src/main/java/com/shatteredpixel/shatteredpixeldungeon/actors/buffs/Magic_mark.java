@@ -38,7 +38,6 @@ public class Magic_mark extends Buff implements ActionIndicator.Action {
 
     {
         type = buffType.POSITIVE;
-        revivePersists = true;
     }
 
     public int mark = 0;

@@ -14,8 +14,8 @@ allprojects {
         appName = 'Fellow Pixel Dungeon'
         appPackageName = 'com.shatteredpixel.shatteredpixeldungeon'
 
-        appVersionCode = 930
-        appVersionName = '4.0.0-based-0.5.5'
+        appVersionCode = 932
+        appVersionName = '4.0.2-based-0.5.5'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 

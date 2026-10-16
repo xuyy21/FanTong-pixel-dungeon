@@ -248,7 +248,7 @@ public class PrisonBossLevel_Warden extends PrisonLevel{
                 Trap trap = Reflection.newInstance(trapClasses[Random.chances( trapChances )]);
 
                 Integer trapPos;
-                if (trap.avoidsHallways && !validNonHallways.isEmpty()){
+                if (trap.avoidsClosedSpaces && !validNonHallways.isEmpty()){
                     trapPos = Random.element(validNonHallways);
                 } else {
                     trapPos = Random.element(validCells);

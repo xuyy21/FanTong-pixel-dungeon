@@ -47,6 +47,7 @@ import com.watabou.input.GameAction;
 import com.watabou.input.KeyBindings;
 import com.watabou.input.KeyEvent;
 import com.watabou.input.PointerEvent;
+import com.watabou.input.ScrollEvent;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Image;
@@ -72,6 +73,8 @@ public class InventoryPane extends Component {
 
 	private ArrayList<InventorySlot> equipped;
 	private ArrayList<InventorySlot> bagItems;
+	private InventoryScrollPane bagScroll;
+	private Bag displayedBag;
 
 	private Image gold;
 	private BitmapText goldTxt;
@@ -86,6 +89,8 @@ public class InventoryPane extends Component {
 
 	private static final int SLOT_WIDTH = 17;
 	private static final int SLOT_HEIGHT = 24;
+	private static final int BAG_COLUMNS = 10;
+	private static final int BAG_VISIBLE_ROWS = 2;
 
 	private WndBag.ItemSelector selector;
 
@@ -178,11 +183,9 @@ public class InventoryPane extends Component {
 		add(promptTxt);
 
 		bagItems = new ArrayList<>();
-		for (int i = 0; i < 20; i++){
-			InventorySlot btn = new InventoryPaneSlot(null);
-			bagItems.add(btn);
-			add(btn);
-		}
+		bagScroll = new InventoryScrollPane();
+		bagScroll.camera = PixelScene.uiCamera;
+		add(bagScroll);
 
 		bags = new ArrayList<>();
 		for (int i = 0; i < 6; i++){
@@ -246,16 +249,17 @@ public class InventoryPane extends Component {
 			left = b.right()+1;
 		}
 
-		left = x+4;
-		float top = y+4+SLOT_HEIGHT+1;
-		for (InventorySlot b : bagItems){
-			b.setRect(left, top, SLOT_WIDTH, SLOT_HEIGHT);
-			left = b.right()+1;
-			if (left - x > width - 17){
-				left = x+4;
-				top += SLOT_HEIGHT+1;
-			}
+		for (int i = 0; i < bagItems.size(); i++) {
+			bagItems.get(i).setRect((i % BAG_COLUMNS) * (SLOT_WIDTH + 1),
+					(i / BAG_COLUMNS) * (SLOT_HEIGHT + 1), SLOT_WIDTH, SLOT_HEIGHT);
 		}
+		int rows = Math.max(BAG_VISIBLE_ROWS, (bagItems.size() + BAG_COLUMNS - 1) / BAG_COLUMNS);
+		// Leave two pixels to the right of the grid for the scroll thumb.
+		bagScroll.content().setSize(width - 6, rows * (SLOT_HEIGHT + 1) - 1);
+		bagScroll.content().camera.zoom = PixelScene.uiCamera.zoom;
+		bagScroll.setRect(x + 4, y + 4 + SLOT_HEIGHT + 1,
+				width - 6, BAG_VISIBLE_ROWS * (SLOT_HEIGHT + 1) - 1);
+		bagScroll.scrollTo(0, bagScroll.content().camera.scroll.y);
 
 		super.layout();
 	}
@@ -305,29 +309,48 @@ public class InventoryPane extends Component {
 		equipped.get(3).item(stuff.misc == null ? new WndBag.Placeholder( ItemSpriteSheet.SOMETHING ) : stuff.misc);
 		equipped.get(4).item(stuff.ring == null ? new WndBag.Placeholder( ItemSpriteSheet.RING_HOLDER ) : stuff.ring);
 
-		ArrayList<Item> items = (ArrayList<Item>) lastBag.items.clone();
-
-		if (lastBag == stuff.backpack && stuff.secondWep != null){
+		ArrayList<Item> items = new ArrayList<>();
+		int capacity = lastBag.capacity();
+		if (lastBag != stuff.backpack) {
+			items.add(lastBag);
+			capacity++;
+		} else if (stuff.secondWep != null) {
 			items.add(0, stuff.secondWep);
+			capacity++;
 		}
-
-		int j = 0;
-		for (int i = 0; i < 20; i++){
-			if (i == 0 && lastBag != stuff.backpack){
-				bagItems.get(i).item(lastBag);
-				continue;
-			}
-			if (items.size() > j){
-				if (items.get(j) instanceof Bag){
-					j++;
-					i--;
-					continue;
-				}
-				bagItems.get(i).item(items.get(j));
-				j++;
+		for (Item item : lastBag.items.toArray(new Item[0])) {
+			if (item instanceof Bag) {
+				capacity--;
 			} else {
-				bagItems.get(i).item(null);
+				items.add(item);
 			}
+		}
+		while (items.size() < capacity) {
+			items.add(null);
+		}
+		while (bagItems.size() > items.size()) {
+			InventorySlot slot = bagItems.remove(bagItems.size() - 1);
+			if (targetingSlot == slot) {
+				cancelTargeting();
+				clearTargetingSlot();
+			}
+			slot.remove();
+			slot.destroy();
+		}
+		while (bagItems.size() < items.size()) {
+			InventoryPaneSlot slot = new InventoryPaneSlot(null);
+			// Let the pane receive dragging gestures that start on a slot.
+			slot.hotArea.blockLevel = PointerArea.NEVER_BLOCK;
+			bagItems.add(slot);
+			bagScroll.content().add(slot);
+		}
+		for (int i = 0; i < items.size(); i++) {
+			InventorySlot slot = bagItems.get(i);
+			if (targetingSlot == slot && slot.item() != items.get(i)) {
+				cancelTargeting();
+				clearTargetingSlot();
+			}
+			slot.item(items.get(i));
 		}
 
 		if (selector == null) {
@@ -380,6 +403,10 @@ public class InventoryPane extends Component {
 		energy.alpha( lastEnabled ? 1f : 0.3f );
 
 		layout();
+		if (displayedBag != lastBag) {
+			bagScroll.scrollTo(0, 0);
+			displayedBag = lastBag;
+		}
 	}
 
 	public void setSelector(WndBag.ItemSelector selector){
@@ -426,6 +453,7 @@ public class InventoryPane extends Component {
 			}
 
 			crossB.point(targetingSlot.sprite.center(crossB));
+			crossB.camera = targetingSlot.camera();
 			crossB.visible = true;
 
 		} else {
@@ -492,10 +520,58 @@ public class InventoryPane extends Component {
 		}
 	}
 
+	private class InventoryScrollPane extends ScrollPane {
+
+		private InventoryScrollPane() {
+			super(new Component());
+			// The persistent inventory must not consume the game's zoom shortcuts.
+			KeyEvent.removeKeyListener(keyListener);
+		}
+
+		@Override
+		protected void createChildren() {
+			controller = new PointerController() {
+				@Override
+				protected void onDrag(PointerEvent event) {
+					if (PointF.distance(event.current, event.start) > PixelScene.defaultZoom * 8) {
+						cancelSlotPresses();
+					}
+					super.onDrag(event);
+				}
+
+				@Override
+				protected void onScroll(ScrollEvent event) {
+					cancelSlotPresses();
+					super.onScroll(event);
+				}
+			};
+			add(controller);
+			thumb = new ColorBlock(1, 1, THUMB_COLOR);
+			thumb.am = THUMB_ALPHA;
+			add(thumb);
+		}
+
+		private void cancelSlotPresses() {
+			for (InventorySlot slot : bagItems) {
+				((InventoryPaneSlot) slot).cancelPress();
+			}
+		}
+	}
+
 	private class InventoryPaneSlot extends InventorySlot {
 
 		private InventoryPaneSlot( Item item ){
 			super(item);
+		}
+
+		private void cancelPress() {
+			hotArea.reset();
+			clickReady = false;
+			if (pressedButton == this) {
+				pressedButton = null;
+				onPointerUp();
+			}
+			killTooltip();
 		}
 
 		@Override
@@ -597,13 +673,15 @@ public class InventoryPane extends Component {
 			if (selector == null){
 				targetingSlot = this;
 				RightClickMenu r = new RightClickMenu(item);
-				parent.addToFront(r);
-				r.camera = camera();
+				InventoryPane.this.parent.addToFront(r);
+				r.camera = InventoryPane.this.camera();
 				PointF mousePos = PointerEvent.currentHoverPos();
-				mousePos = camera.screenToCamera((int)mousePos.x, (int)mousePos.y);
+				mousePos = r.camera.screenToCamera((int)mousePos.x, (int)mousePos.y);
 				r.setPos(mousePos.x-3, mousePos.y-3);
-				r.setChildWindowOffset(new Point((int)centerX() - camera().width/2,
-						(int)centerY() - camera().height/2));
+				Point screenCenter = camera().cameraToScreen(centerX(), centerY());
+				PointF center = r.camera.screenToCamera(screenCenter.x, screenCenter.y);
+				r.setChildWindowOffset(new Point((int)center.x - r.camera.width/2,
+						(int)center.y - r.camera.height/2));
 			} else {
 				//do nothing
 			}

@@ -40,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSpriteSh
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.InventorySlot;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RightClickMenu;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
@@ -51,6 +52,8 @@ import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.utils.PointF;
+
+import java.util.ArrayList;
 
 public class WndBag extends WndTabbed {
 	
@@ -69,6 +72,16 @@ public class WndBag extends WndTabbed {
 	protected static final int SLOT_MARGIN	= 1;
 	
 	protected static final int TITLE_HEIGHT	= 14;
+	private static final int PAGE_SIZE = 20;
+	private static final int PAGE_HEIGHT = 18;
+
+	private Bag bag;
+	private int page;
+	private int pageCount;
+	private ArrayList<InventorySlot> slots = new ArrayList<>();
+	private RedButton previousPage;
+	private RedButton nextPage;
+	private RenderedTextBlock pageLabel;
 	
 	private ItemSelector selector;
 
@@ -98,6 +111,7 @@ public class WndBag extends WndTabbed {
 		INSTANCE = this;
 		
 		this.selector = selector;
+		this.bag = bag;
 		
 		lastBag = bag;
 
@@ -105,10 +119,10 @@ public class WndBag extends WndTabbed {
 		slotHeight = PixelScene.landscape() ? SLOT_HEIGHT_L : SLOT_HEIGHT_P;
 
 		nCols = PixelScene.landscape() ? COLS_L : COLS_P;
-		nRows = (int)Math.ceil(25/(float)nCols); //we expect to lay out 25 slots in all cases
+		nRows = (int)Math.ceil((5 + PAGE_SIZE)/(float)nCols);
 
 		int windowWidth = slotWidth * nCols + SLOT_MARGIN * (nCols - 1);
-		int windowHeight = TITLE_HEIGHT + slotHeight * nRows + SLOT_MARGIN * (nRows - 1);
+		int windowHeight = TITLE_HEIGHT + slotHeight * nRows + SLOT_MARGIN * (nRows - 1) + PAGE_HEIGHT;
 
 		if (PixelScene.landscape()){
 			while (slotHeight >= 24 && (windowHeight + 20 + chrome.marginTop()) > PixelScene.uiCamera.height){
@@ -127,6 +141,7 @@ public class WndBag extends WndTabbed {
 		placeItems( bag );
 
 		resize( windowWidth, windowHeight );
+		placePageControls(windowWidth, windowHeight - PAGE_HEIGHT);
 
 		int i = 1;
 		for (Bag b : Dungeon.hero.belongings.getBags()) {
@@ -242,7 +257,13 @@ public class WndBag extends WndTabbed {
 	}
 	
 	protected void placeItems( Bag container ) {
-		
+		for (InventorySlot slot : slots) {
+			remove(slot);
+			slot.destroy();
+		}
+		slots.clear();
+		count = col = row = 0;
+
 		// Equipped items
 		Belongings stuff = Dungeon.hero.belongings;
 		placeItem( stuff.weapon != null ? stuff.weapon : new Placeholder( ItemSpriteSheet.WEAPON_HOLDER ) );
@@ -251,31 +272,78 @@ public class WndBag extends WndTabbed {
 		placeItem( stuff.misc != null ? stuff.misc : new Placeholder( ItemSpriteSheet.SOMETHING ) );
 		placeItem( stuff.ring != null ? stuff.ring : new Placeholder( ItemSpriteSheet.RING_HOLDER ) );
 
-		int equipped = 5;
+		ArrayList<Item> items = new ArrayList<>();
+		int capacity = container.capacity();
 
 		//the container itself if it's not the root backpack
 		if (container != Dungeon.hero.belongings.backpack){
-			placeItem(container);
-			count--; //don't count this one, as it's not actually inside of itself
+			items.add(container);
+			capacity++;
 		} else if (stuff.secondWep != null) {
 			//second weapon always goes to the front of view on main bag
-			placeItem(stuff.secondWep);
-			equipped++;
+			items.add(stuff.secondWep);
+			capacity++;
 		}
 
 		// Items in the bag, except other containers (they have tags at the bottom)
 		for (Item item : container.items.toArray(new Item[0])) {
 			if (!(item instanceof Bag)) {
-				placeItem( item );
+				items.add(item);
 			} else {
-				count++;
+				capacity--;
 			}
 		}
 		
 		// Free Space
-		while ((count - equipped) < container.capacity()) {
-			placeItem( null );
+		while (items.size() < capacity) {
+			items.add(null);
 		}
+
+		// Include all actual items, even if an older save exceeds the current capacity.
+		pageCount = Math.max(1, (items.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+		page = Math.max(0, Math.min(page, pageCount - 1));
+		int end = Math.min(items.size(), (page + 1) * PAGE_SIZE);
+		for (int i = page * PAGE_SIZE; i < end; i++) {
+			placeItem(items.get(i));
+		}
+		if (pageLabel != null) {
+			updatePageControls();
+		}
+	}
+
+	private void placePageControls(int width, int top) {
+		previousPage = new RedButton(Messages.get(WndBag.class, "previous_page"), 7) {
+			@Override
+			protected void onClick() {
+				page--;
+				placeItems(bag);
+			}
+		};
+		previousPage.setRect(0, top + 1, (width - 36) / 2f, PAGE_HEIGHT - 2);
+		add(previousPage);
+
+		nextPage = new RedButton(Messages.get(WndBag.class, "next_page"), 7) {
+			@Override
+			protected void onClick() {
+				page++;
+				placeItems(bag);
+			}
+		};
+		nextPage.setRect(width - previousPage.width(), top + 1, previousPage.width(), PAGE_HEIGHT - 2);
+		add(nextPage);
+
+		pageLabel = PixelScene.renderTextBlock(7);
+		add(pageLabel);
+		updatePageControls();
+	}
+
+	private void updatePageControls() {
+		previousPage.enable(page > 0);
+		nextPage.enable(page + 1 < pageCount);
+		pageLabel.text((page + 1) + "/" + pageCount);
+		pageLabel.setPos((width - pageLabel.width()) / 2f,
+				previousPage.top() + (previousPage.height() - pageLabel.height()) / 2f);
+		PixelScene.align(pageLabel);
 	}
 	
 	protected void placeItem( final Item item ) {
@@ -352,6 +420,7 @@ public class WndBag extends WndTabbed {
 		};
 		slot.setRect( x, y, slotWidth, slotHeight );
 		add(slot);
+		slots.add(slot);
 
 		if (item == null || (selector != null && !selector.itemSelectable(item))){
 			slot.enable(false);

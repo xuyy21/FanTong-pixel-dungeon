@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.features;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -151,14 +152,19 @@ public class HighGrass {
 
 					if (r<GarlandOfNature.positive_probability()){
 						Plant plant = (Plant) Reflection.newInstance(Random.element(usefulPlants));
-						plant.pos = ch.pos;
-						if (((Hero) ch).subClass == HeroSubClass.WARDEN){
-							((Hero) ch).subClass = HeroSubClass.NONE;
-							plant.activate( ch );
-							((Hero) ch).subClass = HeroSubClass.WARDEN;
-						} else {
-							plant.activate( ch );
+						if(Dungeon.isChallenged(Challenges.NO_HEALING) && plant instanceof Sungrass) {
+							for(int i=0;i<100;i++) {
+								plant = (Plant) Reflection.newInstance(Random.element(usefulPlants));
+								if (!(plant instanceof Sungrass)) break;
+							}
 						}
+						plant.pos = ch.pos;
+						HeroSubClass subClass = Dungeon.hero.subClass;
+						if (subClass != HeroSubClass.WARDEN) {
+							Dungeon.hero.subClass = HeroSubClass.WARDEN;
+						}
+						plant.activate( ch );
+						Dungeon.hero.subClass = subClass;
 					}
 
 					if (r>(1f - GarlandOfNature.negtive_probability())){

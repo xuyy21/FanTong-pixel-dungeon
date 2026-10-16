@@ -245,7 +245,7 @@ public class InventoryPane extends Component {
 		energy.y = energyTxt.y;
 
 		for (BagButton b : bags){
-			b.setRect(left, y + 14, SLOT_WIDTH, 14);
+			b.setRect(left, y + 14, SLOT_WIDTH * 5f / 6f, 14);
 			left = b.right()+1;
 		}
 

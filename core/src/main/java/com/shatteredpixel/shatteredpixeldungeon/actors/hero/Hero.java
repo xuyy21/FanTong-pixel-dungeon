@@ -272,6 +272,16 @@ public class Hero extends Char {
 		visibleEnemies = new ArrayList<>();
 	}
 	
+    /** Adjust base combat stats together with level for the test-mode controls. */
+    public void setLevelForTesting(int level) {
+        int nextLevel = Math.max(1, Math.min(MAX_LEVEL, level));
+        attackSkill += nextLevel - lvl;
+        defenseSkill += nextLevel - lvl;
+        lvl = nextLevel;
+        exp = 0;
+        updateHT(true);
+    }
+
 	public void updateHT( boolean boostHP ){
 		int curHT = HT;
 		

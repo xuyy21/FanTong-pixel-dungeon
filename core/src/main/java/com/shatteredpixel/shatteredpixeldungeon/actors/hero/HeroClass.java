@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.custom.testmode.TestBag;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -206,6 +207,7 @@ public enum HeroClass {
 		new RecipeFolder().collect();
 
 		if (Testing) {
+			TestBag.giveTo(hero);
 			new MagicalHolster().collect();
 			Dungeon.LimitedDrops.MAGICAL_HOLSTER.drop();
 			new PotionBandolier().collect();
@@ -247,21 +249,13 @@ public enum HeroClass {
 			new ScrollOfIdentify().quantity(100).collect();
 			new ScrollOfUpgrade().quantity(100).collect();
 			new ScrollOfMagicMapping().quantity(100).collect();
-			new ScrollOfRemoveCurse().quantity(100).collect();
-			new ScrollOfLullaby().quantity(100).collect();
-			new ScrollOfMirrorImage().quantity(100).collect();
-			new ScrollOfRage().quantity(100).collect();
-			new ScrollOfRetribution().quantity(100).collect();
-			new ScrollOfRecharging().quantity(100).collect();
 			new ScrollOfTeleportation().quantity(100).collect();
-			new ScrollOfTerror().quantity(100).collect();
 			new ScrollOfTransmutation().quantity(100).collect();
 
 			new PotionOfStrength().quantity(100).collect();
 			new PotionOfHealing().quantity(100).collect();
 			new PotionOfExperience().quantity(100).collect();
 			new PotionOfMindVision().quantity(100).collect();
-			new PotionOfFrost().quantity(100).collect();
 		}
 		if (Testing) {
 //			new UnstableSpellbook().collect();
@@ -273,11 +267,8 @@ public enum HeroClass {
 			new TengusMask().collect();
 			new KingsCrown().collect();
 			new RatKingsCrown().collect();
-			new GooBlob().quantity(100).collect();
 			new Greatsword().upgrade(30).identify().collect();
 			new PlateArmor().upgrade(30).identify().collect();
-			new RingOfSkill().upgrade(30).collect();
-			new RingOfArcana().upgrade(30).collect();
 			new RingOfHaste().upgrade(100).collect();
 //			new Hulu().collect();
 			new Ankh().collect();
@@ -285,13 +276,9 @@ public enum HeroClass {
 //			new GarlandOfNature().collect();
 //			new Piezoelectric_Element().collect();
 //			new Sprouted_Potato().collect();
-			new WandOfWind().collect();
 			new MetalShard().quantity(10).collect();
 			new PiranhaPot().collect();
 			new RunicAsh().quantity(100).collect();
-			new RunicBell().collect();
-			new RunicCube().collect();
-			new RunicPlate().collect();
 		}
 		if (Testing) {
 			new Sungrass.Seed().quantity(100).collect();
@@ -310,28 +297,6 @@ public enum HeroClass {
 		}
 		if (Testing) {
 			Dungeon.gold += 1000;
-
-			new Food().quantity(100).collect();
-			new Pasty().quantity(100).collect();
-			new MysteryMeat().quantity(100).collect();
-			new Honeypot.ShatteredPot().quantity(100).collect();
-			new Berry().quantity(100).collect();
-			new RatTail().quantity(10).collect();
-			new CrabClaw().quantity(10).collect();
-			new MysteryBone().quantity(10).collect();
-			new BatBody().quantity(10).collect();
-			new ElementalCore().quantity(10).collect();
-			new BigEye().quantity(10).collect();
-			new Mushroom().quantity(10).collect();
-			new SlimeBlob().quantity(10).collect();
-			new Gland().quantity(10).collect();
-			new ScorpioTail().quantity(10).collect();
-			new MagicHeart().quantity(10).collect();
-			new SlimeBlob().collect();
-			new MandrakeRoot().quantity(10).collect();
-			new Crystal_Heart().quantity(10).collect();
-			new Xuanmi().collect();
-			new Larva().quantity(10).collect();
 //			new Cookware().quantity(10).collect();
 
 			new ROGlandcandy().collect();

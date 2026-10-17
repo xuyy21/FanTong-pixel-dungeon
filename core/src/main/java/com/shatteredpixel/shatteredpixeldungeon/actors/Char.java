@@ -22,6 +22,8 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.custom.buffs.AttributeModifier;
+import com.shatteredpixel.shatteredpixeldungeon.custom.testmode.ImmortalShieldAffecter;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
@@ -407,6 +409,8 @@ public abstract class Char extends Actor {
 		} else if (hit( this, enemy, accMulti, false )) {
 			
 			int dr = Math.round(enemy.drRoll() * AscensionChallenge.statModifier(enemy));
+			AttributeModifier defenseModifier = enemy.buff(AttributeModifier.class);
+			if (defenseModifier != null) dr = Math.max(0, defenseModifier.affectDef(dr));
 			
 			if (this instanceof Hero){
 				Hero h = (Hero)this;
@@ -433,6 +437,9 @@ public abstract class Char extends Actor {
 			} else {
 				dmg = damageRoll();
 			}
+
+			AttributeModifier attackModifier = buff(AttributeModifier.class);
+			if (attackModifier != null) dmg = attackModifier.affectAtk(dmg);
 
 			dmg = dmg*dmgMulti;
 
@@ -673,6 +680,10 @@ public abstract class Char extends Actor {
 	public static boolean hit( Char attacker, Char defender, float accMulti, boolean magic ) {
 		float acuStat = attacker.attackSkill( defender );
 		float defStat = defender.defenseSkill( attacker );
+		AttributeModifier attackModifier = attacker.buff(AttributeModifier.class);
+		AttributeModifier defenseModifier = defender.buff(AttributeModifier.class);
+		if (attackModifier != null) acuStat = attackModifier.affectAcc(acuStat);
+		if (defenseModifier != null) defStat = defenseModifier.affectEva(defStat);
 
 		if (defender instanceof Hero && ((Hero) defender).damageInterrupt){
 			((Hero) defender).interrupt();
@@ -918,10 +929,16 @@ public abstract class Char extends Actor {
 	}
 	
 	public void damage( int dmg, Object src ) {
-		
 		if (!isAlive() || dmg < 0) {
 			return;
 		}
+
+		if (buff(ImmortalShieldAffecter.ImmortalShield.class) != null) {
+			if (sprite != null) sprite.showStatus(0x00FFFF, "%d", dmg);
+			return;
+		}
+		AttributeModifier modifier = buff(AttributeModifier.class);
+		if (modifier != null) dmg = Math.max(0, modifier.affectDmg(dmg));
 
 		if(isInvulnerable(src.getClass())){
 			sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));

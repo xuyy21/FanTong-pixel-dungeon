@@ -188,7 +188,7 @@ public class InventoryPane extends Component {
 		add(bagScroll);
 
 		bags = new ArrayList<>();
-		for (int i = 0; i < 6; i++){
+		for (int i = 0; i < 7; i++){
 			BagButton btn = new BagButton(null, i+1);
 			bags.add(btn);
 			add(btn);
@@ -245,7 +245,7 @@ public class InventoryPane extends Component {
 		energy.y = energyTxt.y;
 
 		for (BagButton b : bags){
-			b.setRect(left, y + 14, SLOT_WIDTH * 5f / 6f, 14);
+			b.setRect(left, y + 14, SLOT_WIDTH * 5f / bags.size(), 14);
 			left = b.right()+1;
 		}
 

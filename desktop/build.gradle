@@ -129,3 +129,11 @@ dependencies {
     implementation project(':services:updates:githubUpdates')
     implementation project(':services:news:shatteredNews')
 }
+// Requires a desktop OpenGL context; creates a hidden window and isolated test saves.
+tasks.register('testModeSmoke', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.shatteredpixel.shatteredpixeldungeon.desktop.TestModeSmoke'
+    workingDir = rootProject.file('core/src/main/assets')
+    args layout.buildDirectory.dir('testmode-smoke').get().asFile.absolutePath
+}

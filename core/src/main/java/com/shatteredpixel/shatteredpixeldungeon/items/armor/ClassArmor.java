@@ -124,7 +124,7 @@ abstract public class ClassArmor extends Armor {
 		classArmor.level(armor.trueLevel());
 		classArmor.tier = armor.tier;
 		classArmor.augment = armor.augment;
-		classArmor.inscribe(armor.getGlyph());
+		classArmor.copyGlyphsFrom(armor);
 		if (armor.seal != null) {
 			classArmor.seal = armor.seal;
 			classArmor.sealGlyph = armor.sealGlyph == null ? null : classArmor.getGlyph(armor.sealGlyph.getClass());
@@ -248,11 +248,10 @@ abstract public class ClassArmor extends Armor {
 								if (armor.checkSeal() != null) {
 									seal = null;
 									sealGlyph = null;
-									inscribe(armor.getGlyph(), 1, () -> {
-										seal = armor.checkSeal();
-										sealGlyph = armor.sealGlyph == null ? null : getGlyph(armor.sealGlyph.getClass());
-										if (sealGlyph != null) seal.setGlyph(sealGlyph);
-									});
+									copyGlyphsFrom(armor);
+									seal = armor.checkSeal();
+									sealGlyph = armor.sealGlyph == null ? null : getGlyph(armor.sealGlyph.getClass());
+									if (sealGlyph != null) seal.setGlyph(sealGlyph);
 								} else if (checkSeal() != null) {
 									BrokenSeal transferring = seal;
 									Glyph carried = sealGlyph;
@@ -263,9 +262,10 @@ abstract public class ClassArmor extends Armor {
 									} else {
 										transferring.setGlyph(null);
 									}
-									inscribe(armor.getGlyph(), 1, () -> affixSeal(transferring));
+									copyGlyphsFrom(armor);
+									affixSeal(transferring);
 								} else {
-									inscribe(armor.getGlyph());
+									copyGlyphsFrom(armor);
 								}
 
 								if (armor.levelKnown && armor.cursedKnown) {

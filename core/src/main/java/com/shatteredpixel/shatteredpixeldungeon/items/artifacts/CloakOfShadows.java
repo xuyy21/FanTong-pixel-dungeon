@@ -938,7 +938,7 @@ public class CloakOfShadows extends Artifact {
 					Weapon wep = new Sword();
 					wep.upgrade(shared_rings_lvl()-1);
 					wep.enchant(new Unstable());
-					wep.getEnchantment().proc(wep, this, enemy, damage);
+					wep.procEnchantments(wep, this, enemy, damage, false);
 				}
 				if (getBuffedBonus(Dungeon.hero, RingOfEnergy.Energy.class)>0) {
 					int reg = Math.min(HT-HP, Math.round(0.03f*shared_rings_lvl()*HT));

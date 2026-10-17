@@ -63,6 +63,7 @@ import com.watabou.utils.Random;
 
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 
 abstract public class MissileWeapon extends Weapon {
@@ -515,6 +516,8 @@ abstract public class MissileWeapon extends Weapon {
 		}
 	}
 
+	private boolean filteringSetEnchantments;
+
 	@Override
 	protected void onEnchantmentChanged(Enchantment ench) {
 		if (ench instanceof Crystal){
@@ -524,10 +527,8 @@ abstract public class MissileWeapon extends Weapon {
 				Buff.affect(Dungeon.hero, Crystal.CrystalRepair.class);
 			}
 		}
-		if (ench == null){
-			Buff.affect(Dungeon.hero, UpgradedSetTracker.class).appliedEnchants.remove(setID);
-		} else {
-			Buff.affect(Dungeon.hero, UpgradedSetTracker.class).appliedEnchants.put(setID, ench.getClass());
+		if (!filteringSetEnchantments && Dungeon.hero != null) {
+			Buff.affect(Dungeon.hero, UpgradedSetTracker.class).appliedEnchants.put(setID, enchantmentTypes());
 		}
 		super.onEnchantmentChanged(ench);
 	}
@@ -611,32 +612,30 @@ abstract public class MissileWeapon extends Weapon {
 			masteryPotionBonus = masteryPotionBonus || ((MissileWeapon) other).masteryPotionBonus;
 			enchantHardened = enchantHardened || ((MissileWeapon) other).enchantHardened;
 
-			//if other has a curse/enchant status that's a higher priority, copy it. in the following order:
-			//curse infused
-			if (!curseInfusionBonus && ((MissileWeapon) other).curseInfusionBonus && ((MissileWeapon) other).hasCurseEnchant()){
-				enchant(((MissileWeapon) other).getEnchantment());
-				curseInfusionBonus = true;
-				cursed = cursed || other.cursed;
-			//enchanted
-			} else if (!curseInfusionBonus && !hasGoodEnchant() && ((MissileWeapon) other).hasGoodEnchant()){
-				enchant(((MissileWeapon) other).getEnchantment());
-				cursed = other.cursed;
-			//nothing
-			} else if (!curseInfusionBonus && hasCurseEnchant() && !((MissileWeapon) other).hasCurseEnchant()){
-				enchant(((MissileWeapon) other).getEnchantment());
-				cursed = other.cursed;
+			//Choose a whole set: curse infusion > positive effects > no effects > curses only.
+			MissileWeapon incoming = (MissileWeapon) other;
+			if (incoming.enchantmentMergePriority() > enchantmentMergePriority()) {
+				copyEnchantmentsFrom(incoming);
+				curseInfusionBonus = incoming.curseInfusionBonus && hasCurseEnchant();
+				cursed = curseInfusionBonus ? cursed || other.cursed : other.cursed;
 			}
-			//cursed (no copy as other cannot have a higher priority status)
 
 			//special case for explosive, as it tracks a variable
 			if (((MissileWeapon) other).getEnchantment(Explosive.class) != null
-				&& getEnchantment(Explosive.class) != null){
+				&& getEnchantment(Explosive.class) != null
+				&& getEnchantment(Explosive.class) != ((MissileWeapon) other).getEnchantment(Explosive.class)){
 				getEnchantment(Explosive.class).merge(((MissileWeapon) other).getEnchantment(Explosive.class));
 			}
 		}
 		return this;
 	}
 	
+	private int enchantmentMergePriority() {
+		if (curseInfusionBonus && hasCurseEnchant()) return 3;
+		if (hasGoodEnchant()) return 2;
+		return enchantments.isEmpty() ? 1 : 0;
+	}
+
 	@Override
 	public Item split(int amount) {
 		bundleRestoring = true;
@@ -843,7 +842,7 @@ abstract public class MissileWeapon extends Weapon {
 		}
 
 		public HashMap<Long, Integer> levelThresholds = new HashMap<>();
-		public HashMap<Long, Class<? extends Enchantment>> appliedEnchants = new HashMap<>();
+		public HashMap<Long, Class<? extends Enchantment>[]> appliedEnchants = new HashMap<>();
 
 		public static boolean pickupValid(Hero h, MissileWeapon w){
 			if (h.buff(UpgradedSetTracker.class) != null){
@@ -856,14 +855,18 @@ abstract public class MissileWeapon extends Weapon {
 			return true;
 		}
 
-		//if a picked up thrown weapon has an enchant that doesn't match with the most recent application
-		// we cleanse it, to prevent exploits. Currently this assumes enchants are only ever cleared via upgrading
+		// Old projectiles may retain effects removed from their set. Remove only those stale effects.
 		public static void filterEnchantOnPickup(Hero h, MissileWeapon w){
 			if (h.buff(UpgradedSetTracker.class) != null){
-				Class<? extends Enchantment> enchantCLS = h.buff(UpgradedSetTracker.class).appliedEnchants.get(w.setID);
-				if (enchantCLS != null && w.getEnchantment() != null && w.getEnchantment(enchantCLS) == null){
-					w.enchant(null);
-					w.curseInfusionBonus = false; //must be false as no enchantment
+				Class<? extends Enchantment>[] allowed = h.buff(UpgradedSetTracker.class).appliedEnchants.get(w.setID);
+				if (allowed == null) return;
+				w.filteringSetEnchantments = true;
+				try {
+					for (Enchantment effect : new ArrayList<>(w.enchantments)) {
+						if (!Arrays.asList(allowed).contains(effect.getClass())) w.removeEnchantment(effect);
+					}
+				} finally {
+					w.filteringSetEnchantments = false;
 				}
 			}
 		}
@@ -889,18 +892,17 @@ abstract public class MissileWeapon extends Weapon {
 			bundle.put(SET_LEVELS, levels);
 
 			IDs = new long[appliedEnchants.size()];
-			Class[] enchants = new Class[appliedEnchants.size()];
 			i = 0;
 			for (Long ID : appliedEnchants.keySet()){
 				IDs[i] = ID;
-				enchants[i] = appliedEnchants.get(ID);
+				bundle.put(SET_ENCHANTS + "_" + ID, appliedEnchants.get(ID));
 				i++;
 			}
 			bundle.put(SET_IDS_ENCHANTS, IDs);
-			bundle.put(SET_ENCHANTS, enchants);
 		}
 
 		@Override
+		@SuppressWarnings("unchecked")
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);
 			long[] IDs = bundle.getLongArray(SET_IDS);
@@ -914,10 +916,14 @@ abstract public class MissileWeapon extends Weapon {
 				appliedEnchants = new HashMap<>();
 			} else {
 				IDs = bundle.getLongArray(SET_IDS_ENCHANTS);
-				Class[] enchants = bundle.getClassArray(SET_ENCHANTS);
+				Class[] legacy = bundle.contains(SET_ENCHANTS) ? bundle.getClassArray(SET_ENCHANTS) : new Class[0];
 				appliedEnchants.clear();
 				for (int i = 0; i < IDs.length; i++){
-					appliedEnchants.put(IDs[i], enchants[i]);
+					if (bundle.contains(SET_ENCHANTS + "_" + IDs[i])) {
+						appliedEnchants.put(IDs[i], bundle.getClassArray(SET_ENCHANTS + "_" + IDs[i]));
+					} else if (i < legacy.length && legacy[i] != null) {
+						appliedEnchants.put(IDs[i], new Class[]{legacy[i]});
+					}
 				}
 			}
 		}

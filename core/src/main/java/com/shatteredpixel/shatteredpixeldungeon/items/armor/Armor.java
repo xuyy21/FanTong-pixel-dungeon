@@ -521,7 +521,13 @@ public class Armor extends EquipableItem {
 
 			//chance to remove curse is a static 33%
 			} else if (hasCurseGlyph()){
-				if (Random.Int(3) == 0) inscribe(null);
+				if (Random.Int(3) == 0) {
+					ArrayList<Glyph> curses = new ArrayList<>();
+					for (Glyph effect : glyphs) {
+						if (effect.curse()) curses.add(effect);
+					}
+					removeGlyph(Random.element(curses));
+				}
 
 			//otherwise chance to lose glyph is 10/20/40/80/100% when upgrading from +4/5/6/7/8
 			} else {
@@ -533,7 +539,7 @@ public class Armor extends EquipableItem {
 				}
 
 				if (level() >= lossChanceStart && Random.Float(10) < Math.pow(2, level()-4)) {
-					inscribe(null);
+					removeGlyph(Random.element(glyphs));
 				}
 			}
 		}
@@ -790,7 +796,7 @@ public class Armor extends EquipableItem {
 		return info;
 	}
 
-	/** First effect for existing single-effect selection and transfer workflows. */
+	/** First stored effect; use the list or typed lookup when processing effects. */
 	public Glyph getGlyph() {
 		return glyphs.isEmpty() ? null : glyphs.get(0);
 	}
@@ -800,6 +806,42 @@ public class Armor extends EquipableItem {
 			if (effect.getClass() == type) return type.cast(effect);
 		}
 		return null;
+	}
+
+	public boolean removeGlyph(Glyph effect) {
+		if (!glyphs.remove(effect)) return false;
+		if (effect == sealGlyph) {
+			sealGlyph = null;
+			if (seal != null) seal.setGlyph(null);
+		}
+		if (!hasCurseGlyph()) curseInfusionBonus = false;
+		updateQuickslot();
+		return true;
+	}
+
+	public boolean removeCurseGlyphs() {
+		boolean removed = false;
+		for (Glyph effect : new ArrayList<>(glyphs)) {
+			if (effect.curse()) removed |= removeGlyph(effect);
+		}
+		return removed;
+	}
+
+	/** Inheritance preserves all glyphs and rebinds an existing seal's ownership by type. */
+	public Armor copyGlyphsFrom(Armor source) {
+		ArrayList<Glyph> copy = new ArrayList<>(source.glyphs);
+		Glyph oldSealGlyph = sealGlyph;
+		glyphs.clear();
+		for (Glyph effect : copy) {
+			if (getGlyph(effect.getClass()) == null) glyphs.add(effect);
+		}
+		if (oldSealGlyph != null) {
+			sealGlyph = getGlyph(oldSealGlyph.getClass());
+			if (seal != null) seal.setGlyph(sealGlyph);
+		}
+		if (!hasCurseGlyph()) curseInfusionBonus = false;
+		updateQuickslot();
+		return this;
 	}
 
 	private void restoreGlyphs(Bundle bundle) {
@@ -1072,7 +1114,7 @@ public class Armor extends EquipableItem {
 			ArrayList<Class<?>> glyphs = new ArrayList<>(Arrays.asList(curses));
 			glyphs.removeAll(Arrays.asList(toIgnore));
 			if (glyphs.isEmpty()) {
-				return random();
+				return randomCurse();
 			} else {
 				return (Glyph) Reflection.newInstance(Random.element(glyphs));
 			}

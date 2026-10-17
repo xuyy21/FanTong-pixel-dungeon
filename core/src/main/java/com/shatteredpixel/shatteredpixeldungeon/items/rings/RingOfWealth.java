@@ -275,13 +275,13 @@ public class RingOfWealth extends Ring {
 			default: case 0: case 1:
 				Weapon w = Generator.randomWeapon(floorset, true);
 				if (!w.hasGoodEnchant() && Random.Int(10) < level)      w.enchant();
-				else if (w.hasCurseEnchant())                           w.enchant(null);
+				else if (w.hasCurseEnchant())                           w.removeCurseEnchantments();
 				result = w;
 				break;
 			case 2:
 				Armor a = Generator.randomArmor(floorset);
 				if (!a.hasGoodGlyph() && Random.Int(10) < level)        a.inscribe();
-				else if (a.hasCurseGlyph())                             a.inscribe(null);
+				else if (a.hasCurseGlyph())                             a.removeCurseGlyphs();
 				result = a;
 				break;
 			case 3:

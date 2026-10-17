@@ -264,10 +264,11 @@ public class EscapeCrystal extends Item {
 		if (preserve instanceof Armor && ((Armor) preserve).checkSeal() != null){
 			BrokenSeal seal = ((Armor) preserve).checkSeal();
 			Armor.Glyph attached = seal.getGlyph();
+			boolean wasAttached = ((Armor) preserve).glyphs.contains(attached);
 			((Armor) preserve).detachSeal();
 			//glyph always gets preserved
-			if (((Armor) preserve).getGlyph() == null && attached != null){
-				((Armor) preserve).inscribe(attached);
+			if (wasAttached && ((Armor) preserve).getGlyph(attached.getClass()) == null){
+				((Armor) preserve).glyphs.add(attached);
 			}
 		} else if (preserve instanceof MagesStaff){
 			Wand w = Reflection.newInstance(((MagesStaff) preserve).wandClass());

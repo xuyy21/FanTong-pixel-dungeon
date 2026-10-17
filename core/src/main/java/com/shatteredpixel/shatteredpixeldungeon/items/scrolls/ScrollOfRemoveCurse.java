@@ -128,14 +128,14 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 			if (item instanceof Weapon){
 				Weapon w = (Weapon) item;
 				if (w.hasCurseEnchant()){
-					w.enchant(null);
+					w.removeCurseEnchantments();
 					procced = true;
 				}
 			}
 			if (item instanceof Armor){
 				Armor a = (Armor) item;
 				if (a.hasCurseGlyph()){
-					a.inscribe(null);
+					a.removeCurseGlyphs();
 					procced = true;
 				}
 			}

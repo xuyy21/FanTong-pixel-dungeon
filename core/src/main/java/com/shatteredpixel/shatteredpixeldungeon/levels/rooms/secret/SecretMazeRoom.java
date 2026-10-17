@@ -101,12 +101,12 @@ public class SecretMazeRoom extends SecretRoom {
 		if (Random.Int(2) == 0) {
 			prize = Generator.randomWeapon((Dungeon.depth / 5) + 1, true);
 			if (((Weapon)prize).hasCurseEnchant()){
-				((Weapon) prize).enchant(null);
+				((Weapon) prize).removeCurseEnchantments();
 			}
 		} else {
 			prize = Generator.randomArmor((Dungeon.depth / 5) + 1);
 			if (((Armor)prize).hasCurseGlyph()){
-				((Armor) prize).inscribe(null);
+				((Armor) prize).removeCurseGlyphs();
 			}
 		}
 		prize.cursed = false;

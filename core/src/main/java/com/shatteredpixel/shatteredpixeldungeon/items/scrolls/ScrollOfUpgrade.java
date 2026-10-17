@@ -89,18 +89,18 @@ public class ScrollOfUpgrade extends InventoryScroll {
 			boolean wasCursed = w.cursed;
 			boolean wasHardened = w.enchantHardened;
 			boolean hadCursedEnchant = w.hasCurseEnchant();
-			boolean hadGoodEnchant = w.hasGoodEnchant();
+			int effectCount = w.enchantments.size();
 
 			item = w.upgrade();
 
-			if (w.cursedKnown && hadCursedEnchant && !w.hasCurseEnchant()){
+			if (w.cursedKnown && hadCursedEnchant && w.enchantments.size() < effectCount){
 				removeCurse( Dungeon.hero );
 			} else if (w.cursedKnown && wasCursed && !w.cursed){
 				weakenCurse( Dungeon.hero );
 			}
 			if (wasHardened && !w.enchantHardened){
 				GLog.w( Messages.get(Weapon.class, "hardening_gone") );
-			} else if (hadGoodEnchant && !w.hasGoodEnchant()){
+			} else if (!hadCursedEnchant && w.enchantments.size() < effectCount){
 				GLog.w( Messages.get(Weapon.class, "incompatible") );
 			}
 
@@ -109,18 +109,18 @@ public class ScrollOfUpgrade extends InventoryScroll {
 			boolean wasCursed = a.cursed;
 			boolean wasHardened = a.glyphHardened;
 			boolean hadCursedGlyph = a.hasCurseGlyph();
-			boolean hadGoodGlyph = a.hasGoodGlyph();
+			int effectCount = a.glyphs.size();
 
 			item = a.upgrade();
 
-			if (a.cursedKnown && hadCursedGlyph && !a.hasCurseGlyph()){
+			if (a.cursedKnown && hadCursedGlyph && a.glyphs.size() < effectCount){
 				removeCurse( Dungeon.hero );
 			} else if (a.cursedKnown && wasCursed && !a.cursed){
 				weakenCurse( Dungeon.hero );
 			}
 			if (wasHardened && !a.glyphHardened){
 				GLog.w( Messages.get(Armor.class, "hardening_gone") );
-			} else if (hadGoodGlyph && !a.hasGoodGlyph()){
+			} else if (!hadCursedGlyph && a.glyphs.size() < effectCount){
 				GLog.w( Messages.get(Armor.class, "incompatible") );
 			}
 

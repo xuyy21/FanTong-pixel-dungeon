@@ -38,7 +38,7 @@ public class Enchanting extends ItemSprite {
 
 	private static final float ALPHA	= 0.6f;
 
-	private int color;
+	private Glowing glow;
 
 	private Char target;
 
@@ -50,11 +50,7 @@ public class Enchanting extends ItemSprite {
 		super( item, null );
 		//originToCenter();
 
-		if (item.glowing() != null) {
-			color = item.glowing().colors.get(0).color;
-		} else {
-			color = -1;
-		}
+		glow = item.glowing();
 
 		phase = Phase.FADE_IN;
 		duration = FADE_IN_TIME;
@@ -74,8 +70,9 @@ public class Enchanting extends ItemSprite {
 				scale.set( passed / duration );
 				break;
 			case STATIC:
-				if (color != -1) {
-					tint(color, passed / duration * 0.8f);
+				if (glow != null) {
+					int index = Math.min(glow.colors.size()-1, (int)(passed / duration * glow.colors.size()));
+					tint(glow.colors.get(index).color, passed / duration * 0.8f);
 				}
 				break;
 			case FADE_OUT:

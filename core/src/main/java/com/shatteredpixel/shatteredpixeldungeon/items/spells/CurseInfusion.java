@@ -63,29 +63,32 @@ public class CurseInfusion extends InventorySpell {
 		item.cursed = true;
 		if (item instanceof Weapon) {
 			Weapon w = (Weapon) item;
-			if (w.getEnchantment() != null) {
-				//if we are freshly applying curse infusion, don't replace an existing curse
-				if (w.hasGoodEnchant() || w.curseInfusionBonus) {
-					w.enchant(Weapon.Enchantment.randomCurse(w.getEnchantment().getClass()));
-				}
+			com.watabou.utils.Callback applied = () -> {
+				w.curseInfusionBonus = true;
+				if (w instanceof MagesStaff) ((MagesStaff) w).updateWand(true);
+				Badges.validateItemLevelAquired(item);
+				updateQuickslot();
+			};
+			//A fresh infusion preserves existing curses if there are no positive effects.
+			if (w.enchantments.isEmpty() || w.hasGoodEnchant() || w.curseInfusionBonus) {
+				w.enchant(Weapon.Enchantment.randomCurse(w.enchantmentTypes()), 1, applied);
 			} else {
-				w.enchant(Weapon.Enchantment.randomCurse());
+				applied.call();
 			}
-			w.curseInfusionBonus = true;
-			if (w instanceof MagesStaff){
-				((MagesStaff) w).updateWand(true);
-			}
+			return;
 		} else if (item instanceof Armor){
 			Armor a = (Armor) item;
-			if (a.getGlyph() != null){
-				//if we are freshly applying curse infusion, don't replace an existing curse
-				if (a.hasGoodGlyph() || a.curseInfusionBonus) {
-					a.inscribe(Armor.Glyph.randomCurse(a.getGlyph().getClass()));
-				}
+			com.watabou.utils.Callback applied = () -> {
+				a.curseInfusionBonus = true;
+				Badges.validateItemLevelAquired(item);
+				updateQuickslot();
+			};
+			if (a.glyphs.isEmpty() || a.hasGoodGlyph() || a.curseInfusionBonus) {
+				a.inscribe(Armor.Glyph.randomCurse(a.glyphTypes()), 1, applied);
 			} else {
-				a.inscribe(Armor.Glyph.randomCurse());
+				applied.call();
 			}
-			a.curseInfusionBonus = true;
+			return;
 		} else if (item instanceof Wand){
 			((Wand) item).curseInfusionBonus = true;
 			((Wand) item).updateLevel();

@@ -426,11 +426,17 @@ abstract public class Weapon extends KindOfWeapon {
 
 			//chance to remove curse is a static 33%
 			} else if (hasCurseEnchant()) {
-				if (Random.Int(3) == 0) enchant(null);
+				if (Random.Int(3) == 0) {
+					ArrayList<Enchantment> curses = new ArrayList<>();
+					for (Enchantment effect : enchantments) {
+						if (effect.curse()) curses.add(effect);
+					}
+					removeEnchantment(Random.element(curses));
+				}
 
 			//otherwise chance to lose enchant is 10/20/40/80/100% when upgrading from +4/5/6/7/8
 			} else if (level() >= 4 && Random.Float(10) < Math.pow(2, level()-4)){
-				enchant(null);
+				removeEnchantment(Random.element(enchantments));
 			}
 			//if we still have a crystal enchant, repair it (just like thrown weapon repair)
 			if (getEnchantment(Crystal.class) != null){
@@ -507,7 +513,7 @@ abstract public class Weapon extends KindOfWeapon {
 		return info;
 	}
 
-	/** First effect for existing single-effect selection and transfer workflows. */
+	/** First stored effect; use the list or typed lookup when processing effects. */
 	public Enchantment getEnchantment() {
 		return enchantments.isEmpty() ? null : enchantments.get(0);
 	}
@@ -517,6 +523,33 @@ abstract public class Weapon extends KindOfWeapon {
 			if (effect.getClass() == type) return type.cast(effect);
 		}
 		return null;
+	}
+
+	/** Removes one stored effect without disturbing the remaining effects. */
+	public boolean removeEnchantment(Enchantment effect) {
+		if (!enchantments.remove(effect)) return false;
+		onEnchantmentChanged(null);
+		return true;
+	}
+
+	public boolean removeCurseEnchantments() {
+		boolean removed = false;
+		for (Enchantment effect : new ArrayList<>(enchantments)) {
+			if (effect.curse()) removed |= removeEnchantment(effect);
+		}
+		return removed;
+	}
+
+	/** Item transformations inherit the whole set; this is not an application of a new effect. */
+	public Weapon copyEnchantmentsFrom(Weapon source) {
+		ArrayList<Enchantment> copy = new ArrayList<>(source.enchantments);
+		enchantments.clear();
+		for (Enchantment effect : copy) {
+			if (getEnchantment(effect.getClass()) == null) enchantments.add(effect);
+		}
+		if (enchantments.isEmpty()) onEnchantmentChanged(null);
+		else for (Enchantment effect : new ArrayList<>(enchantments)) onEnchantmentChanged(effect);
+		return this;
 	}
 
 	private void restoreEnchantments(Bundle bundle) {
@@ -841,7 +874,7 @@ abstract public class Weapon extends KindOfWeapon {
 			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(curses));
 			enchants.removeAll(Arrays.asList(toIgnore));
 			if (enchants.isEmpty()) {
-				return random();
+				return randomCurse();
 			} else {
 				return (Enchantment) Reflection.newInstance(Random.element(enchants));
 			}

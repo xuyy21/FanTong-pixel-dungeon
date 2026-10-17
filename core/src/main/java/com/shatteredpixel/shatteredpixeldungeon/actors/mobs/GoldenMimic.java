@@ -95,10 +95,10 @@ public class GoldenMimic extends Mimic {
 				i.cursed = false;
 				i.cursedKnown = true;
 				if (i instanceof Weapon && ((Weapon) i).hasCurseEnchant()){
-					((Weapon) i).enchant(null);
+					((Weapon) i).removeCurseEnchantments();
 				}
 				if (i instanceof Armor && ((Armor) i).hasCurseGlyph()){
-					((Armor) i).inscribe(null);
+					((Armor) i).removeCurseGlyphs();
 				}
 				if (!(i instanceof Artifact) && i.level() == 0 && Random.Int(2) == 0){
 					i.upgrade();

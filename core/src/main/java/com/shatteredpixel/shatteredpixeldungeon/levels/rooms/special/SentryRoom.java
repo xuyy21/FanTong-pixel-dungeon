@@ -179,19 +179,19 @@ public class SentryRoom extends SpecialRoom {
 			case 0: case 1: default:
 				prize = Generator.randomWeapon((Dungeon.depth / 5) + 1);
 				if (((Weapon)prize).hasCurseEnchant()){
-					((Weapon) prize).enchant(null);
+					((Weapon) prize).removeCurseEnchantments();
 				}
 				break;
 			case 2:
 				prize = Generator.randomMissile((Dungeon.depth / 5) + 1);
 				if (((Weapon)prize).hasCurseEnchant()){
-					((Weapon) prize).enchant(null);
+					((Weapon) prize).removeCurseEnchantments();
 				}
 				break;
 			case 3: case 4:
 				prize = Generator.randomArmor((Dungeon.depth / 5) + 1);
 				if (((Armor)prize).hasCurseGlyph()){
-					((Armor) prize).inscribe(null);
+					((Armor) prize).removeCurseGlyphs();
 				}
 				break;
 		}

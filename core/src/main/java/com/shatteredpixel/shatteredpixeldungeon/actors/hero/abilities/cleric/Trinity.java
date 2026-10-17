@@ -61,12 +61,15 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWea
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ItemButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
+import com.watabou.noosa.ui.Component;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage;
@@ -83,14 +86,14 @@ public class Trinity extends ArmorAbility {
 		baseChargeUse = 25;
 	}
 
-	private Bundlable bodyForm = null;
+	private final ArrayList<Bundlable> bodyForms = new ArrayList<>();
 	private Bundlable mindForm = null;
 	private Bundlable spiritForm = null;
 
 	@Override
 	protected void activate(ClassArmor armor, Hero hero, Integer target) {
 
-		if (bodyForm == null && mindForm == null && spiritForm == null){
+		if (bodyForms.isEmpty() && mindForm == null && spiritForm == null){
 			GLog.w(Messages.get(this, "no_imbue"));
 		} else {
 			GameScene.show(new WndUseTrinity(armor));
@@ -113,9 +116,11 @@ public class Trinity extends ArmorAbility {
 					Messages.titleCase(Trinity.this.name()),
 					Messages.get(WndUseTrinity.class, "text"));
 
-			int top = height;
+			int start = height;
+			Component content = new Component();
+			int top = 0;
 
-			if (bodyForm != null){
+			for (Bundlable bodyForm : bodyForms){
 				RedButton btnBody = null;
 				if (bodyForm instanceof Weapon.Enchantment){
 
@@ -194,7 +199,7 @@ public class Trinity extends ArmorAbility {
 				btnBody.multiline = true;
 				btnBody.setSize(width, 100); //for text layout
 				btnBody.setRect(0, top + 2, width, btnBody.reqHeight());
-				add(btnBody);
+				content.add(btnBody);
 				top = (int)btnBody.bottom();
 
 				btnBody.enable(Dungeon.hero.buff(MagicImmune.class) == null && armor.charge >= trinityChargeUsePerEffect(bodyForm.getClass()));
@@ -223,7 +228,7 @@ public class Trinity extends ArmorAbility {
 				btnMind.multiline = true;
 				btnMind.setSize(width, 100); //for text layout
 				btnMind.setRect(0, top + 2, width, btnMind.reqHeight());
-				add(btnMind);
+				content.add(btnMind);
 				top = (int)btnMind.bottom();
 
 				btnMind.enable(armor.charge >= trinityChargeUsePerEffect(mindForm.getClass()));
@@ -270,26 +275,39 @@ public class Trinity extends ArmorAbility {
 				btnSpirit.multiline = true;
 				btnSpirit.setSize(width, 100); //for text layout
 				btnSpirit.setRect(0, top + 2, width, btnSpirit.reqHeight());
-				add(btnSpirit);
+				content.add(btnSpirit);
 				top = (int)btnSpirit.bottom();
 
 				btnSpirit.enable(Dungeon.hero.buff(MagicImmune.class) == null && armor.charge >= trinityChargeUsePerEffect(spiritForm.getClass()));
 			}
 
-			resize(width, top);
+			content.setSize(width, top);
+			ScrollPane list = new ScrollPane(content);
+			list.setRect(0, start, width, Math.min(top, PixelScene.uiCamera.height - start - 20));
+			add(list);
+			resize(width, (int)list.bottom());
 
 		}
 
 	}
 
+	private void recordBodyForm(Bundlable effect) {
+		if (!(effect instanceof Weapon.Enchantment || effect instanceof Armor.Glyph)) return;
+		for (Bundlable recorded : bodyForms) {
+			if (recorded.getClass() == effect.getClass()) return;
+		}
+		bodyForms.add(effect);
+	}
+
 	private static final String BODY = "body_form";
+	private static final String BODIES = "body_forms";
 	private static final String MIND = "mind_form";
 	private static final String SPIRIT = "spirit_form";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
-		if (bodyForm != null)   bundle.put(BODY, bodyForm);
+		bundle.put(BODIES, bodyForms);
 		if (mindForm != null)   bundle.put(MIND, mindForm);
 		if (spiritForm != null) bundle.put(SPIRIT, spiritForm);
 	}
@@ -297,7 +315,12 @@ public class Trinity extends ArmorAbility {
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
-		if (bundle.contains(BODY))  bodyForm = bundle.get(BODY);
+		bodyForms.clear();
+		if (bundle.contains(BODIES)) {
+			for (Bundlable effect : bundle.getCollection(BODIES)) recordBodyForm(effect);
+		} else if (bundle.contains(BODY)) {
+			recordBodyForm(bundle.get(BODY));
+		}
 		if (bundle.contains(MIND))  mindForm = bundle.get(MIND);
 		if (bundle.contains(SPIRIT))spiritForm = bundle.get(SPIRIT);
 	}
@@ -451,9 +474,11 @@ public class Trinity extends ArmorAbility {
 					WndItemConfirm.this.hide();
 
 					if (item instanceof MeleeWeapon) {
-						((Trinity)Dungeon.hero.armorAbility).bodyForm = ((MeleeWeapon) item).getEnchantment();
+						for (Weapon.Enchantment effect : ((MeleeWeapon) item).enchantments)
+							((Trinity)Dungeon.hero.armorAbility).recordBodyForm(effect);
 					} else if (item instanceof Armor) {
-						((Trinity)Dungeon.hero.armorAbility).bodyForm = ((Armor) item).getGlyph();
+						for (Armor.Glyph effect : ((Armor) item).glyphs)
+							((Trinity)Dungeon.hero.armorAbility).recordBodyForm(effect);
 					} else if (item instanceof Wand || item instanceof MissileWeapon){
 						((Trinity)Dungeon.hero.armorAbility).mindForm = item;
 					} else {

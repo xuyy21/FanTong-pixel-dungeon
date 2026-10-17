@@ -63,7 +63,7 @@ public class Junior_Reshape extends InventorySpell{
                 result.degrade( -level );
             }
 
-            result.enchant(origin.getEnchantment());
+            result.copyEnchantmentsFrom(origin);
             result.curseInfusionBonus = origin.curseInfusionBonus;
             result.masteryPotionBonus = origin.masteryPotionBonus;
             result.levelKnown = origin.levelKnown;
@@ -102,7 +102,7 @@ public class Junior_Reshape extends InventorySpell{
             }
             result.quantity(origin.quantity());
 
-            result.enchant(origin.getEnchantment());
+            result.copyEnchantmentsFrom(origin);
             result.curseInfusionBonus = origin.curseInfusionBonus;
             result.masteryPotionBonus = origin.masteryPotionBonus;
             result.levelKnown = origin.levelKnown;
@@ -148,7 +148,7 @@ public class Junior_Reshape extends InventorySpell{
                 result.degrade( -level );
             }
 
-            result.inscribe(origin.getGlyph());
+            result.copyGlyphsFrom(origin);
             result.curseInfusionBonus = origin.curseInfusionBonus;
             result.masteryPotionBonus = origin.masteryPotionBonus;
             result.levelKnown = origin.levelKnown;

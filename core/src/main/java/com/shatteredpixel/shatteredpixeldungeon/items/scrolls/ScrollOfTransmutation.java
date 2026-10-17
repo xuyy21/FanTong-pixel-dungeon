@@ -258,7 +258,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 			n.degrade( -level );
 		}
 		
-		n.enchant(w.getEnchantment());
+		n.copyEnchantmentsFrom(w);
 		n.curseInfusionBonus = w.curseInfusionBonus;
 		n.masteryPotionBonus = w.masteryPotionBonus;
 		n.levelKnown = w.levelKnown;

@@ -364,15 +364,18 @@ public class WndUpgrade extends Window {
 		// various messages relating to enchantments and curses
 		if (!(upgrader instanceof MagicalInfusion)) {
 
-			if ((toUpgrade instanceof Weapon && ((Weapon) toUpgrade).hasGoodEnchant())
-					|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).hasGoodGlyph())) {
+			if ((toUpgrade instanceof Weapon && !((Weapon) toUpgrade).enchantments.isEmpty())
+					|| (toUpgrade instanceof Armor && !((Armor) toUpgrade).glyphs.isEmpty())) {
 				int lossChance;
 				if ((toUpgrade instanceof Weapon && ((Weapon) toUpgrade).enchantHardened)
 						|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).glyphHardened)) {
 					lossChance = Math.min(100, 10 * (int) Math.pow(2, levelFrom - 6));
+				} else if ((toUpgrade instanceof Weapon && ((Weapon) toUpgrade).hasCurseEnchant())
+						|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).hasCurseGlyph())) {
+					lossChance = 0;
 				} else {
 					lossChance = Math.min(100, 10 * (int) Math.pow(2, levelFrom - 4));
-					if (Dungeon.hero != null && Dungeon.hero.heroClass != HeroClass.WARRIOR && Dungeon.hero.hasTalent(Talent.RUNIC_TRANSFERENCE)){
+					if (toUpgrade instanceof Armor && Dungeon.hero != null && Dungeon.hero.heroClass != HeroClass.WARRIOR && Dungeon.hero.hasTalent(Talent.RUNIC_TRANSFERENCE)){
 						if (levelFrom < 5+Dungeon.hero.pointsInTalent(Talent.RUNIC_TRANSFERENCE)){
 							lossChance = 0;
 						}
@@ -403,11 +406,16 @@ public class WndUpgrade extends Window {
 					|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).hasCurseGlyph()))
 					&& toUpgrade.cursedKnown) {
 
-				if (toUpgrade.cursed && (toUpgrade instanceof MeleeWeapon && ((Weapon) toUpgrade).hasCurseEnchant())
-						|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).hasCurseGlyph())){
-					bottom = addMessage(Messages.get(this, "cursed_weaken"), CharSprite.POSITIVE, bottom);
-				} else {
+				boolean hasCurseEffect = (toUpgrade instanceof Weapon && ((Weapon) toUpgrade).hasCurseEnchant())
+						|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).hasCurseGlyph());
+				boolean hardened = (toUpgrade instanceof Weapon && ((Weapon) toUpgrade).enchantHardened)
+						|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).glyphHardened);
+				if (hasCurseEffect && !hardened) {
+					bottom = addMessage(Messages.get(this, "cursed_effect"), CharSprite.POSITIVE, bottom);
+				} else if (toUpgrade.cursed && !hasCurseEffect) {
 					bottom = addMessage(Messages.get(this, "cursed"), CharSprite.POSITIVE, bottom);
+				} else if (toUpgrade.cursed) {
+					bottom = addMessage(Messages.get(this, "binding_weaken"), CharSprite.POSITIVE, bottom);
 				}
 
 				if (curseInfused) {

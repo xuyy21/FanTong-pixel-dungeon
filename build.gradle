@@ -15,7 +15,7 @@ allprojects {
         appPackageName = 'com.shatteredpixel.shatteredpixeldungeon'
 
         appVersionCode = 932
-        appVersionName = '4.0.2-based-0.5.5'
+        appVersionName = '4.0.2-based-0.5.6'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 

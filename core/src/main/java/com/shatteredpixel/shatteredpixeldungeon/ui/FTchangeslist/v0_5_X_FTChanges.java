@@ -23,12 +23,57 @@ import java.util.ArrayList;
 
 public class v0_5_X_FTChanges {
     public static void addAllChanges( ArrayList<ChangeInfo> changeInfos ) {
+        add_v0_5_6_Changes(changeInfos);
         add_v0_5_5_Changes(changeInfos);
         add_v0_5_4_Changes(changeInfos);
         add_v0_5_3_Changes(changeInfos);
         add_v0_5_2_Changes(changeInfos);
         add_v0_5_1_Changes(changeInfos);
         add_v0_5_0_Changes(changeInfos);
+    }
+
+    public static void add_v0_5_6_Changes(ArrayList<ChangeInfo> changeInfos ) {
+        ChangeInfo changes = new ChangeInfo("v0.5.6", true, "");
+        changes.hardlight(Window.TITLE_COLOR);
+        changeInfos.add(changes);
+
+        changes.addButton(new ChangeButton(Icons.get(Icons.SHPX), "同步破碎地牢V4.0.2",
+                "同步了破碎的像素地牢V4.0.1与V4.0.2的更新内容，保留本地符石贴图。\n\n" +
+                        "调整了小恶魔宝库的难度：入口附近增加治疗药水，限制入口附近的清醒敌人种类，并降低部分机关房的压力。改善了宝库中敌人移动的提示、门与首领的视听效果，修复了首领战读档等问题。\n\n" +
+                        "加强了水晶、异质、繁茂与腐化附魔。水晶附魔的伤害加成从25%提高至33%；正常攻速下，+0近战武器平均可使用约50次，+6及以上约30次，灵能弓约50次；水晶投掷武器的最大使用次数降为30次。\n\n" +
+                        "合入了持续伤害预览、血杯死亡概率、武器充能、投掷物动量、诅咒哨卫法杖、陷阱生成与地图边界等修复，以及快捷栏、手柄操作和翻译改进。"));
+
+        changes.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.STONE_ENCHANT), "多附魔与多刻印",
+                "武器与护甲现在可以同时拥有多种附魔或刻印，各效果共同生效，同种效果不会重复添加。物品说明、发光效果、存档以及相关技能与道具已适配。\n\n" +
+                        "附魔符石与注魔秘卷可以追加第二个附魔或刻印。EX附魔结晶改为保留原有效果，添加对应的EX效果，添加上限为3个；有多个对应效果时可以自行选择。\n\n" +
+                        "不同附魔方式有各自的添加上限；达到该方式的上限且装备已有多个效果时，可以选择替换其中一个，其余效果保留。奥术刻笔现在也可以为武器附魔，其添加上限为1个。\n\n" +
+                        "升级时若触发附魔或刻印消除，只随机移除一个效果；若装备带有诅咒效果，成功祛咒时只随机移除一个诅咒效果，保留正面效果。祛邪卷轴则会移除全部诅咒效果。"));
+
+        changes.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.SEAL), "刻印转移",
+                "战士的刻印转移天赋现在可以让纹章携带任意一个非诅咒刻印。+1时，贴附纹章携带的刻印的添加上限为1；+2时提高至2，护甲只有一个刻印时可以直接追加。"));
+
+        changes.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.RING_HOLDER), "奥术之戒",
+                "为平衡多附魔与多刻印，奥术之戒的附魔与刻印强度倍率由每级乘以1.175调整为每级乘以1.1。"));
+
+        changes.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.BACKPACK), "背包扩容与界面改进",
+                "主背包容量扩大至30格，食物包容量扩大至29格。\n\n" +
+                        "移动端背包界面增加翻页，PC端背包面板改为滚动显示，并缩小背包种类选择按钮，使其可以同时显示多个背包。"));
+
+        changes.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.GARLAND), "自然头环",
+                "自然头环触发有益植物时，现在会给予该植物的守望者效果。\n\n" +
+                        "恐药异症挑战下，自然头环不再触发阳春草。"));
+
+        changes.addButton(new ChangeButton(new ItemSprite(ItemSpriteSheet.BACKPACK), "测试工具包",
+                "开启测试模式并新建游戏时，所有职业都会获得内含22件工具的测试工具包，已有存档不会自动补发。\n\n" +
+                        "工具可以生成装备、消耗品、法器、食材与料理，获取料理配方、解锁与载入符文、充能及重置法器冷却，也可以放置怪物、地形、陷阱与气体，查看或调整属性、切换无敌盾、传送楼层与清理背包。\n\n" +
+                        "另有自定义武器、反射法杖与扫描光束法杖，方便测试附魔组合与战斗效果。\n\n" +
+                        "感谢统计地牢提供测试工具的原始实现。"));
+
+        changes.addButton(new ChangeButton(new Image(Assets.Sprites.SPINNER, 144, 0, 16, 16), Messages.get(ChangesScene.class, "bugfixes"),
+                "修复了老魔杖不显示粒子效果的BUG。\n\n" +
+                        "修复了法术结晶系列的贴图错位。\n\n" +
+                        "售货机现在具有物体属性。\n\n" +
+                        "魔术师的咒印不再在复活后保留。"));
     }
 
     public static void add_v0_5_5_Changes(ArrayList<ChangeInfo> changeInfos ) {

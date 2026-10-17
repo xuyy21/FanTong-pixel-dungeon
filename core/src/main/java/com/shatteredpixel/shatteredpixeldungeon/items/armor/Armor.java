@@ -82,9 +82,11 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndReplaceEffect;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
@@ -119,13 +121,15 @@ public class Armor extends EquipableItem {
 	
 	public Augment augment = Augment.NONE;
 	
-	/** Effects run in list order. inscribe(...) still replaces the entire list. */
+	/** Effects run in list order. inscribe(...) uses a default capacity of one. */
 	public final ArrayList<Glyph> glyphs = new ArrayList<>();
 	public boolean glyphHardened = false;
 	public boolean curseInfusionBonus = false;
 	public boolean masteryPotionBonus = false;
 	
 	protected BrokenSeal seal;
+	// The one glyph owned by the attached seal; other glyphs belong to the armor.
+	protected Glyph sealGlyph;
 	
 	public int tier;
 	
@@ -145,6 +149,7 @@ public class Armor extends EquipableItem {
 	private static final String CURSE_INFUSION_BONUS = "curse_infusion_bonus";
 	private static final String MASTERY_POTION_BONUS = "mastery_potion_bonus";
 	private static final String SEAL            = "seal";
+	private static final String SEAL_GLYPH_ATTACHED = "seal_glyph_attached";
 	private static final String AUGMENT			= "augment";
 
 	@Override
@@ -157,6 +162,7 @@ public class Armor extends EquipableItem {
 		bundle.put( CURSE_INFUSION_BONUS, curseInfusionBonus );
 		bundle.put( MASTERY_POTION_BONUS, masteryPotionBonus );
 		bundle.put( SEAL, seal);
+		bundle.put(SEAL_GLYPH_ATTACHED, sealGlyph != null && glyphs.contains(sealGlyph));
 		bundle.put( AUGMENT, augment);
 	}
 
@@ -170,6 +176,12 @@ public class Armor extends EquipableItem {
 		curseInfusionBonus = bundle.getBoolean( CURSE_INFUSION_BONUS );
 		masteryPotionBonus = bundle.getBoolean( MASTERY_POTION_BONUS );
 		seal = (BrokenSeal)bundle.get(SEAL);
+		sealGlyph = null;
+		if (seal != null && seal.getGlyph() != null
+				&& (!bundle.contains(SEAL_GLYPH_ATTACHED) || bundle.getBoolean(SEAL_GLYPH_ATTACHED))) {
+			sealGlyph = getGlyph(seal.getGlyph().getClass());
+			seal.setGlyph(sealGlyph);
+		}
 		
 		augment = bundle.getEnum(AUGMENT, Augment.class);
 	}
@@ -181,6 +193,7 @@ public class Armor extends EquipableItem {
 		availableUsesToID = USES_TO_ID/2f;
 		//armor can be kept in bones between runs, the seal cannot.
 		seal = null;
+		sealGlyph = null;
 	}
 
 	@Override
@@ -316,19 +329,35 @@ public class Armor extends EquipableItem {
 	}
 
 	public void affixSeal(BrokenSeal seal){
+		affixSeal(seal, null);
+	}
+
+	public void affixSeal(BrokenSeal seal, Callback onApplied){
 		this.seal = seal;
+		sealGlyph = null;
 		if (seal.level() > 0){
 			//doesn't trigger upgrading logic such as affecting curses/glyphs
 			int newLevel = trueLevel()+1;
 			level(newLevel);
 			Badges.validateItemLevelAquired(this);
 		}
-		if (seal.getGlyph() != null){
-			inscribe(seal.getGlyph());
-		}
 		if (isEquipped(Dungeon.hero)){
 			Buff.affect(Dungeon.hero, BrokenSeal.WarriorShield.class).setArmor(this);
 		}
+		Glyph incoming = seal.getGlyph();
+		if (incoming != null && getGlyph(incoming.getClass()) == null) {
+			int priority = Dungeon.hero == null ? 1 : Math.max(1, Dungeon.hero.pointsInTalent(Talent.RUNIC_TRANSFERENCE));
+			inscribe(incoming, priority, () -> {
+				if (this.seal == seal) {
+					sealGlyph = getGlyph(incoming.getClass());
+					seal.setGlyph(sealGlyph);
+				}
+				if (onApplied != null) onApplied.call();
+			});
+		} else if (onApplied != null) {
+			onApplied.call();
+		}
+		updateQuickslot();
 	}
 
 	public BrokenSeal detachSeal(){
@@ -340,16 +369,19 @@ public class Armor extends EquipableItem {
 			}
 
 			BrokenSeal detaching = seal;
+			Glyph carried = sealGlyph;
 			seal = null;
+			sealGlyph = null;
 
 			if (detaching.level() > 0){
 				degrade();
 			}
 			if (detaching.canTransferGlyph()){
-				inscribe(null);
+				if (carried != null) glyphs.remove(carried);
 			} else {
 				detaching.setGlyph(null);
 			}
+			updateQuickslot();
 			return detaching;
 		} else {
 			return null;
@@ -774,7 +806,9 @@ public class Armor extends EquipableItem {
 		glyphs.clear();
 		if (bundle.contains(GLYPHS)) {
 			for (Bundlable effect : bundle.getCollection(GLYPHS)) {
-				if (effect instanceof Glyph) glyphs.add((Glyph) effect);
+				if (effect instanceof Glyph && getGlyph(((Glyph) effect).getClass()) == null) {
+					glyphs.add((Glyph) effect);
+				}
 			}
 		} else {
 			Glyph effect = (Glyph) bundle.get(GLYPH);
@@ -783,28 +817,94 @@ public class Armor extends EquipableItem {
 	}
 
 	public Armor inscribe( Glyph gl ) {
-		if (gl == null || !gl.curse()) curseInfusionBonus = false;
-		glyphs.clear();
-		if (gl != null) glyphs.add(gl);
+		return inscribe(gl, 1);
+	}
+
+	public Armor inscribe(Glyph gl, int priority) {
+		return inscribe(gl, priority, null);
+	}
+
+	/** priority is the capacity for this application, not a stored armor property.
+	 * When a replacement choice is required, onApplied runs after the player chooses.
+	 * Passing null clears every glyph without opening a selection window. */
+	public Armor inscribe(Glyph gl, int priority, Callback onApplied) {
+		if (priority < 1) throw new IllegalArgumentException("Glyph priority must be positive");
+		if (gl != null && getGlyph(gl.getClass()) != null) {
+			if (onApplied != null) onApplied.call();
+			return this;
+		}
+		if (gl == null || glyphs.size() < priority || glyphs.size() <= 1) {
+			applyGlyph(gl, glyphs.size() < priority ? -1 : 0, onApplied);
+		} else {
+			ArrayList<Glyph> choices = new ArrayList<>(glyphs);
+			String[] names = new String[choices.size()];
+			String[] descriptions = new String[choices.size()];
+			for (int i = 0; i < choices.size(); i++) {
+				names[i] = choices.get(i).name();
+				descriptions[i] = choices.get(i).desc();
+			}
+			WndReplaceEffect.show(this, gl.name(), names, descriptions, index -> {
+				int slot = index < glyphs.size() && glyphs.get(index) == choices.get(index)
+						? index : glyphs.indexOf(choices.get(index));
+				if (slot >= 0) applyGlyph(gl, slot, onApplied);
+				else inscribe(gl, priority, onApplied);
+			});
+		}
+		return this;
+	}
+
+	private void applyGlyph(Glyph gl, int slot, Callback onApplied) {
+		if (gl != null && getGlyph(gl.getClass()) != null) {
+			if (onApplied != null) onApplied.call();
+			return;
+		}
+		Glyph replaced = slot >= 0 && slot < glyphs.size() ? glyphs.get(slot) : null;
+		if (gl == null) glyphs.clear();
+		else if (slot < 0) glyphs.add(gl);
+		else glyphs.set(slot, gl);
+		if (!hasCurseGlyph()) curseInfusionBonus = false;
 		updateQuickslot();
-		//the hero needs runic transference to actually transfer, but we still attach the glyph here
-		// in case they take that talent in the future
-		if (seal != null){
-			seal.setGlyph(gl);
+		if (seal != null && (gl == null || (replaced != null && replaced == sealGlyph) || seal.getGlyph() == null)) {
+			sealGlyph = gl != null && !gl.curse() ? gl : null;
+			seal.setGlyph(sealGlyph);
 		}
 		if (gl != null && isIdentified() && Dungeon.hero != null
 				&& Dungeon.hero.isAlive() && Dungeon.hero.belongings.contains(this)){
 			Catalog.setSeen(gl.getClass());
 		}
-		return this;
+		if (onApplied != null) onApplied.call();
 	}
 
 	public Armor inscribe() {
+		return inscribe(1);
+	}
 
-		Class<? extends Glyph> oldGlyphClass = getGlyph() != null ? getGlyph().getClass() : null;
-		Glyph gl = Glyph.random( oldGlyphClass );
+	public Armor inscribe(int priority) {
+		return inscribe(priority, null);
+	}
 
-		return inscribe( gl );
+	public Armor inscribe(int priority, Callback onApplied) {
+		ArrayList<Class<?>> available = new ArrayList<>();
+		available.addAll(Arrays.asList(Glyph.common));
+		available.addAll(Arrays.asList(Glyph.uncommon));
+		available.addAll(Arrays.asList(Glyph.rare));
+		available.removeAll(Arrays.asList(glyphTypes()));
+		if (available.isEmpty()) {
+			if (onApplied != null) onApplied.call();
+			return this;
+		}
+		Glyph gl = Glyph.random(glyphTypes());
+		if (getGlyph(gl.getClass()) != null) {
+			gl = (Glyph) Reflection.newInstance(Random.element(available));
+		}
+		return inscribe(gl, priority, onApplied);
+	}
+
+	@SuppressWarnings("unchecked")
+	public Class<? extends Glyph>[] glyphTypes() {
+		Class<? extends Glyph>[] types = new Class[glyphs.size()];
+		for (int i = 0; i < types.length; i++) types[i] = glyphs.get(i).getClass();
+		return types;
 	}
 
 	public boolean hasGlyph(Class<? extends Glyph> type, Char owner) {

@@ -516,7 +516,7 @@ abstract public class MissileWeapon extends Weapon {
 	}
 
 	@Override
-	public Weapon enchant(Enchantment ench) {
+	protected void onEnchantmentChanged(Enchantment ench) {
 		if (ench instanceof Crystal){
 			((Crystal) ench).setThrownWep();
 			//start repairing if thrown wep was already damaged
@@ -529,7 +529,7 @@ abstract public class MissileWeapon extends Weapon {
 		} else {
 			Buff.affect(Dungeon.hero, UpgradedSetTracker.class).appliedEnchants.put(setID, ench.getClass());
 		}
-		return super.enchant(ench);
+		super.onEnchantmentChanged(ench);
 	}
 	
 	protected void decrementDurability(){
@@ -861,7 +861,7 @@ abstract public class MissileWeapon extends Weapon {
 		public static void filterEnchantOnPickup(Hero h, MissileWeapon w){
 			if (h.buff(UpgradedSetTracker.class) != null){
 				Class<? extends Enchantment> enchantCLS = h.buff(UpgradedSetTracker.class).appliedEnchants.get(w.setID);
-				if (enchantCLS != null && w.getEnchantment() != null && w.getEnchantment().getClass() != enchantCLS){
+				if (enchantCLS != null && w.getEnchantment() != null && w.getEnchantment(enchantCLS) == null){
 					w.enchant(null);
 					w.curseInfusionBonus = false; //must be false as no enchantment
 				}

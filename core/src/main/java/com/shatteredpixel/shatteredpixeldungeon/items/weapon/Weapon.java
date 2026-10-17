@@ -88,8 +88,10 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.runes.spells.RunicLance;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndReplaceEffect;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
@@ -136,7 +138,7 @@ abstract public class Weapon extends KindOfWeapon {
 	protected float usesLeftToID = usesToID();
 	protected float availableUsesToID = usesToID()/2f;
 	
-	/** Effects run in list order. enchant(...) still replaces the entire list. */
+	/** Effects run in list order. enchant(...) uses a default capacity of one. */
 	public final ArrayList<Enchantment> enchantments = new ArrayList<>();
 	public boolean enchantHardened = false;
 	public boolean curseInfusionBonus = false;
@@ -521,7 +523,9 @@ abstract public class Weapon extends KindOfWeapon {
 		enchantments.clear();
 		if (bundle.contains(ENCHANTMENTS)) {
 			for (Bundlable effect : bundle.getCollection(ENCHANTMENTS)) {
-				if (effect instanceof Enchantment) enchantments.add((Enchantment) effect);
+				if (effect instanceof Enchantment && getEnchantment(((Enchantment) effect).getClass()) == null) {
+					enchantments.add((Enchantment) effect);
+				}
 			}
 		} else {
 			Enchantment effect = (Enchantment) bundle.get(ENCHANTMENT);
@@ -530,24 +534,95 @@ abstract public class Weapon extends KindOfWeapon {
 	}
 
 	public Weapon enchant( Enchantment ench ) {
-		if (ench == null || !ench.curse()) curseInfusionBonus = false;
-		enchantments.clear();
-		if (ench != null) enchantments.add(ench);
+		return enchant(ench, 1);
+	}
+
+	public Weapon enchant(Enchantment ench, int priority) {
+		return enchant(ench, priority, null);
+	}
+
+	/** priority is the capacity for this application, not a stored weapon property.
+	 * When a replacement choice is required, onApplied runs after the player chooses.
+	 * Passing null clears every enchantment without opening a selection window. */
+	public Weapon enchant(Enchantment ench, int priority, Callback onApplied) {
+		if (priority < 1) throw new IllegalArgumentException("Enchantment priority must be positive");
+		if (ench != null && getEnchantment(ench.getClass()) != null) {
+			if (onApplied != null) onApplied.call();
+			return this;
+		}
+		if (ench == null || enchantments.size() < priority || enchantments.size() <= 1) {
+			applyEnchantment(ench, enchantments.size() < priority ? -1 : 0, onApplied);
+		} else {
+			ArrayList<Enchantment> choices = new ArrayList<>(enchantments);
+			String[] names = new String[choices.size()];
+			String[] descriptions = new String[choices.size()];
+			for (int i = 0; i < choices.size(); i++) {
+				names[i] = choices.get(i).name();
+				descriptions[i] = choices.get(i).desc();
+			}
+			WndReplaceEffect.show(this, ench.name(), names, descriptions, index -> {
+				int slot = index < enchantments.size() && enchantments.get(index) == choices.get(index)
+						? index : enchantments.indexOf(choices.get(index));
+				if (slot >= 0) applyEnchantment(ench, slot, onApplied);
+				else enchant(ench, priority, onApplied);
+			});
+		}
+		return this;
+	}
+
+	private void applyEnchantment(Enchantment ench, int slot, Callback onApplied) {
+		if (ench != null && getEnchantment(ench.getClass()) != null) {
+			if (onApplied != null) onApplied.call();
+			return;
+		}
+		if (ench == null) enchantments.clear();
+		else if (slot < 0) enchantments.add(ench);
+		else enchantments.set(slot, ench);
+		onEnchantmentChanged(ench);
+		if (onApplied != null) onApplied.call();
+	}
+
+	/** Subclass bookkeeping runs only after the enchantment has actually changed. */
+	protected void onEnchantmentChanged(Enchantment ench) {
+		if (!hasCurseEnchant()) curseInfusionBonus = false;
 		updateQuickslot();
 		if (ench != null && isIdentified() && Dungeon.hero != null
 				&& Dungeon.hero.isAlive() && Dungeon.hero.belongings.contains(this)){
 			Catalog.setSeen(ench.getClass());
 			Statistics.itemTypesDiscovered.add(ench.getClass());
 		}
-		return this;
 	}
 
 	public Weapon enchant() {
+		return enchant(1);
+	}
 
-		Class<? extends Enchantment> oldEnchantment = getEnchantment() != null ? getEnchantment().getClass() : null;
-		Enchantment ench = Enchantment.random( oldEnchantment );
+	public Weapon enchant(int priority) {
+		return enchant(priority, null);
+	}
 
-		return enchant( ench );
+	public Weapon enchant(int priority, Callback onApplied) {
+		ArrayList<Class<?>> available = new ArrayList<>();
+		available.addAll(Arrays.asList(Enchantment.common));
+		available.addAll(Arrays.asList(Enchantment.uncommon));
+		available.addAll(Arrays.asList(Enchantment.rare));
+		available.removeAll(Arrays.asList(enchantmentTypes()));
+		if (available.isEmpty()) {
+			if (onApplied != null) onApplied.call();
+			return this;
+		}
+		Enchantment ench = Enchantment.random(enchantmentTypes());
+		if (getEnchantment(ench.getClass()) != null) {
+			ench = (Enchantment) Reflection.newInstance(Random.element(available));
+		}
+		return enchant(ench, priority, onApplied);
+	}
+
+	@SuppressWarnings("unchecked")
+	public Class<? extends Enchantment>[] enchantmentTypes() {
+		Class<? extends Enchantment>[] types = new Class[enchantments.size()];
+		for (int i = 0; i < types.length; i++) types[i] = enchantments.get(i).getClass();
+		return types;
 	}
 
 	public boolean hasEnchant(Class<? extends Enchantment> type, Char owner) {

@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Enchanting;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
@@ -41,6 +42,9 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage;
 import com.watabou.noosa.audio.Sample;
+
+import java.util.ArrayList;
+import java.util.Arrays;
 
 public class ScrollOfEnchantment extends ExoticScroll {
 	
@@ -121,10 +125,13 @@ public class ScrollOfEnchantment extends ExoticScroll {
 				
 				final Weapon.Enchantment enchants[] = new Weapon.Enchantment[3];
 				
-				Class<? extends Weapon.Enchantment> existing = ((Weapon) item).getEnchantment() != null ? ((Weapon) item).getEnchantment().getClass() : null;
-				enchants[0] = Weapon.Enchantment.randomCommon( existing );
-				enchants[1] = Weapon.Enchantment.randomUncommon( existing );
-				enchants[2] = Weapon.Enchantment.random( existing, enchants[0].getClass(), enchants[1].getClass());
+				Class<? extends Weapon.Enchantment>[] existing = ((Weapon) item).enchantmentTypes();
+				enchants[0] = Weapon.Enchantment.randomCommon(existing);
+				enchants[1] = Weapon.Enchantment.randomUncommon(existing);
+				ArrayList<Class<? extends Weapon.Enchantment>> ignored = new ArrayList<>(Arrays.asList(existing));
+				ignored.add(enchants[0].getClass());
+				ignored.add(enchants[1].getClass());
+				enchants[2] = Weapon.Enchantment.random(ignored.toArray(new Class[0]));
 
 				GameScene.show(new WndEnchantSelect((Weapon) item, enchants[0], enchants[1], enchants[2]));
 			
@@ -136,10 +143,13 @@ public class ScrollOfEnchantment extends ExoticScroll {
 				
 				final Armor.Glyph glyphs[] = new Armor.Glyph[3];
 				
-				Class<? extends Armor.Glyph> existing = ((Armor) item).getGlyph() != null ? ((Armor) item).getGlyph().getClass() : null;
-				glyphs[0] = Armor.Glyph.randomCommon( existing );
-				glyphs[1] = Armor.Glyph.randomUncommon( existing );
-				glyphs[2] = Armor.Glyph.random( existing, glyphs[0].getClass(), glyphs[1].getClass());
+				Class<? extends Armor.Glyph>[] existing = ((Armor) item).glyphTypes();
+				glyphs[0] = Armor.Glyph.randomCommon(existing);
+				glyphs[1] = Armor.Glyph.randomUncommon(existing);
+				ArrayList<Class<? extends Armor.Glyph>> ignored = new ArrayList<>(Arrays.asList(existing));
+				ignored.add(glyphs[0].getClass());
+				ignored.add(glyphs[1].getClass());
+				glyphs[2] = Armor.Glyph.random(ignored.toArray(new Class[0]));
 				
 				GameScene.show(new WndGlyphSelect((Armor) item, glyphs[0], glyphs[1], glyphs[2]));
 			} else if (identifiedByUse){
@@ -179,12 +189,15 @@ public class ScrollOfEnchantment extends ExoticScroll {
 		@Override
 		protected void onSelect(int index) {
 			if (index < 3) {
-				wep.enchant(enchantments[index]);
-				GLog.p(Messages.get(StoneOfEnchantment.class, "weapon"));
-				((ScrollOfEnchantment)curItem).readAnimation();
-
-				Sample.INSTANCE.play( Assets.Sounds.READ );
-				Enchanting.show(curUser, wep);
+				Weapon target = wep;
+				Hero user = curUser;
+				ScrollOfEnchantment scroll = (ScrollOfEnchantment) curItem;
+				target.enchant(enchantments[index], 2, () -> {
+					GLog.p(Messages.get(StoneOfEnchantment.class, "weapon"));
+					scroll.readAnimation();
+					Sample.INSTANCE.play(Assets.Sounds.READ);
+					Enchanting.show(user, target);
+				});
 			} else {
 				GameScene.show(new WndConfirmCancel());
 			}
@@ -241,12 +254,15 @@ public class ScrollOfEnchantment extends ExoticScroll {
 		@Override
 		protected void onSelect(int index) {
 			if (index < 3) {
-				arm.inscribe(glyphs[index]);
-				GLog.p(Messages.get(StoneOfEnchantment.class, "armor"));
-				((ScrollOfEnchantment) curItem).readAnimation();
-
-				Sample.INSTANCE.play(Assets.Sounds.READ);
-				Enchanting.show(curUser, arm);
+				Armor target = arm;
+				Hero user = curUser;
+				ScrollOfEnchantment scroll = (ScrollOfEnchantment) curItem;
+				target.inscribe(glyphs[index], 2, () -> {
+					GLog.p(Messages.get(StoneOfEnchantment.class, "armor"));
+					scroll.readAnimation();
+					Sample.INSTANCE.play(Assets.Sounds.READ);
+					Enchanting.show(user, target);
+				});
 			} else {
 				GameScene.show(new WndConfirmCancel());
 			}

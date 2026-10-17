@@ -1,6 +1,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.spells;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Enchanting;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
@@ -49,7 +50,10 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndReplaceEffect;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Bundlable;
+import com.watabou.utils.Callback;
 
 import java.util.ArrayList;
 
@@ -64,15 +68,7 @@ public class EX_Enchantment extends InventorySpell{
             return false;
         }
 
-        if (item instanceof Weapon) {
-            return ((Weapon) item).getEnchantment() != null;
-        }
-
-        if (item instanceof Armor) {
-            return ((Armor) item).getGlyph() != null;
-        }
-
-        return false;
+        return !choices(item).isEmpty();
     }
 
     @Override
@@ -89,51 +85,94 @@ public class EX_Enchantment extends InventorySpell{
 
     @Override
     protected void onItemSelected(Item item) {
-        if (item instanceof Weapon) {
-            Weapon wep = (Weapon) item;
-            Weapon.Enchantment ench = wep.getEnchantment();
-            if (ench instanceof Blazing || ench instanceof Chilling || ench instanceof Shocking) {
-                wep.enchant(new TriElement());
-            } else if (ench instanceof Unstable || ench instanceof Grim || ench instanceof Vampiric) {
-                wep.enchant(new Destiny());
-            } else if (ench instanceof Blooming || ench instanceof Lucky || ench instanceof Corrupting) {
-                wep.enchant(new FortuneBloom());
-            } else if (ench instanceof Blocking || ench instanceof Kinetic) {
-                wep.enchant(new RockGuarding());
-            } else if (ench instanceof Elastic || ench instanceof Projecting) {
-                wep.enchant(new YinYang());
-            } else {
-                GLog.w(Messages.get(this, "no_effect"));
-                new EX_Enchantment().collect();
-                return;
-            }
-            Sample.INSTANCE.play( Assets.Sounds.READ );
-            Enchanting.show(curUser, wep);
-        } else if (item instanceof Armor) {
-            Armor arm = (Armor) item;
-            Armor.Glyph glyph = arm.getGlyph();
-            if (glyph instanceof Swiftness || glyph instanceof Obfuscation) {
-                arm.inscribe(new Magic_Steps());
-            } else if (glyph instanceof Potential || glyph instanceof Repulsion || glyph instanceof Stone) {
-                arm.inscribe(new GoldenKing());
-            } else if (glyph instanceof AntiMagic || glyph instanceof Brimstone || glyph instanceof Viscosity) {
-                arm.inscribe(new Magic_Rolling());
-            } else if (glyph instanceof Flow || glyph instanceof Affection) {
-                arm.inscribe(new WaterMoon());
-            } else if (glyph instanceof Camouflage || glyph instanceof Entanglement || glyph instanceof Thorns) {
-                arm.inscribe(new LivingVines());
-            } else {
-                GLog.w(Messages.get(this, "no_effect"));
-                new EX_Enchantment().collect();
-                return;
-            }
-            Sample.INSTANCE.play( Assets.Sounds.READ );
-            Enchanting.show(curUser, arm);
-        } else {
+        ArrayList<Choice> choices = choices(item);
+        if (choices.isEmpty()) {
             GLog.w(Messages.get(this, "no_effect"));
             new EX_Enchantment().collect();
+            return;
         }
-        updateQuickslot();
+        Hero user = curUser;
+        if (choices.size() == 1) {
+            addEffect(item, choices.get(0), user);
+        } else {
+            String[] names = new String[choices.size()];
+            String[] descriptions = new String[choices.size()];
+            for (int i = 0; i < choices.size(); i++) {
+                Choice choice = choices.get(i);
+                names[i] = choice.sourceName + " → " + choice.name();
+                descriptions[i] = choice.desc();
+            }
+            WndReplaceEffect.choose(item, Messages.get(this, "choose"), names, descriptions,
+                    index -> addEffect(item, choices.get(index), user));
+        }
+    }
+
+    private void addEffect(Item item, Choice choice, Hero user) {
+        Callback onApplied = () -> {
+            Sample.INSTANCE.play(Assets.Sounds.READ);
+            Enchanting.show(user, item);
+            updateQuickslot();
+        };
+        if (item instanceof Weapon) ((Weapon) item).enchant((Weapon.Enchantment) choice.effect, 3, onApplied);
+        else ((Armor) item).inscribe((Armor.Glyph) choice.effect, 3, onApplied);
+    }
+
+    private ArrayList<Choice> choices(Item item) {
+        ArrayList<Choice> choices = new ArrayList<>();
+        if (item instanceof Weapon) {
+            Weapon weapon = (Weapon) item;
+            for (Weapon.Enchantment source : weapon.enchantments) {
+                Weapon.Enchantment extra = matchingEnchantment(source);
+                if (extra != null && weapon.getEnchantment(extra.getClass()) == null) {
+                    choices.add(new Choice(extra, source.name()));
+                }
+            }
+        } else if (item instanceof Armor) {
+            Armor armor = (Armor) item;
+            for (Armor.Glyph source : armor.glyphs) {
+                Armor.Glyph extra = matchingGlyph(source);
+                if (extra != null && armor.getGlyph(extra.getClass()) == null) {
+                    choices.add(new Choice(extra, source.name()));
+                }
+            }
+        }
+        return choices;
+    }
+
+    private Weapon.Enchantment matchingEnchantment(Weapon.Enchantment ench) {
+        if (ench instanceof Blazing || ench instanceof Chilling || ench instanceof Shocking) return new TriElement();
+        if (ench instanceof Unstable || ench instanceof Grim || ench instanceof Vampiric) return new Destiny();
+        if (ench instanceof Blooming || ench instanceof Lucky || ench instanceof Corrupting) return new FortuneBloom();
+        if (ench instanceof Blocking || ench instanceof Kinetic) return new RockGuarding();
+        if (ench instanceof Elastic || ench instanceof Projecting) return new YinYang();
+        return null;
+    }
+
+    private Armor.Glyph matchingGlyph(Armor.Glyph glyph) {
+        if (glyph instanceof Swiftness || glyph instanceof Obfuscation) return new Magic_Steps();
+        if (glyph instanceof Potential || glyph instanceof Repulsion || glyph instanceof Stone) return new GoldenKing();
+        if (glyph instanceof AntiMagic || glyph instanceof Brimstone || glyph instanceof Viscosity) return new Magic_Rolling();
+        if (glyph instanceof Flow || glyph instanceof Affection) return new WaterMoon();
+        if (glyph instanceof Camouflage || glyph instanceof Entanglement || glyph instanceof Thorns) return new LivingVines();
+        return null;
+    }
+
+    private static class Choice {
+        final Bundlable effect;
+        final String sourceName;
+
+        Choice(Bundlable effect, String sourceName) {
+            this.effect = effect;
+            this.sourceName = sourceName;
+        }
+
+        String name() {
+            return effect instanceof Weapon.Enchantment ? ((Weapon.Enchantment) effect).name() : ((Armor.Glyph) effect).name();
+        }
+
+        String desc() {
+            return effect instanceof Weapon.Enchantment ? ((Weapon.Enchantment) effect).desc() : ((Armor.Glyph) effect).desc();
+        }
     }
 
     public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {

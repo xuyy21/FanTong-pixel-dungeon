@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbili
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.Trinity;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -126,6 +127,7 @@ abstract public class ClassArmor extends Armor {
 		classArmor.inscribe(armor.getGlyph());
 		if (armor.seal != null) {
 			classArmor.seal = armor.seal;
+			classArmor.sealGlyph = armor.sealGlyph == null ? null : classArmor.getGlyph(armor.sealGlyph.getClass());
 		}
 		classArmor.glyphHardened = armor.glyphHardened;
 		classArmor.cursed = armor.cursed;
@@ -244,27 +246,24 @@ abstract public class ClassArmor extends Armor {
 								curseInfusionBonus = armor.curseInfusionBonus;
 								masteryPotionBonus = armor.masteryPotionBonus;
 								if (armor.checkSeal() != null) {
-									inscribe(armor.getGlyph());
-									seal = armor.checkSeal();
-								} else if (checkSeal() != null){
-									//automates the process of detaching the seal manually
-									// and re-affixing it to the new armor
-									if (seal.level() > 0){
-										int newLevel = trueLevel() + 1;
-										level(newLevel);
-										Badges.validateItemLevelAquired(ClassArmor.this);
-									}
-
-									//if both source and destination armor have glyphs
-									// we assume the player wants the glyph on the destination armor
-									// they can always manually detach first if they don't.
-									// otherwise we automate glyph transfer just like upgrades
-									if (armor.getGlyph() == null && seal.canTransferGlyph()){
-										//do nothing, keep our glyph
+									seal = null;
+									sealGlyph = null;
+									inscribe(armor.getGlyph(), 1, () -> {
+										seal = armor.checkSeal();
+										sealGlyph = armor.sealGlyph == null ? null : getGlyph(armor.sealGlyph.getClass());
+										if (sealGlyph != null) seal.setGlyph(sealGlyph);
+									});
+								} else if (checkSeal() != null) {
+									BrokenSeal transferring = seal;
+									Glyph carried = sealGlyph;
+									seal = null;
+									sealGlyph = null;
+									if (transferring.canTransferGlyph()) {
+										if (carried != null) glyphs.remove(carried);
 									} else {
-										inscribe(armor.getGlyph());
-										seal.setGlyph(null);
+										transferring.setGlyph(null);
 									}
+									inscribe(armor.getGlyph(), 1, () -> affixSeal(transferring));
 								} else {
 									inscribe(armor.getGlyph());
 								}

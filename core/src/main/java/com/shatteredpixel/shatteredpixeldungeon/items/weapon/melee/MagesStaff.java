@@ -396,12 +396,12 @@ public class MagesStaff extends MeleeWeapon {
 	}
 	
 	@Override
-	public Weapon enchant(Enchantment ench) {
-		if (curseInfusionBonus && (ench == null || !ench.curse())){
+	protected void onEnchantmentChanged(Enchantment ench) {
+		if (curseInfusionBonus && !hasCurseEnchant()){
 			curseInfusionBonus = false;
 			updateWand(false);
 		}
-		return super.enchant(ench);
+		super.onEnchantmentChanged(ench);
 	}
 	
 	private final WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {

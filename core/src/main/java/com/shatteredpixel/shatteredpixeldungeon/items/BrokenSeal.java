@@ -39,7 +39,6 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSpriteSh
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
-import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUseItem;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
@@ -47,7 +46,6 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.GameMath;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 
 public class BrokenSeal extends Item {
 
@@ -69,18 +67,8 @@ public class BrokenSeal extends Item {
 	private Armor.Glyph glyph;
 
 	public boolean canTransferGlyph(){
-		if (glyph == null){
-			return false;
-		}
-		if (Dungeon.hero.pointsInTalent(Talent.RUNIC_TRANSFERENCE) == 2){
-			return true;
-		} else if (Dungeon.hero.pointsInTalent(Talent.RUNIC_TRANSFERENCE) == 1
-			&& (Arrays.asList(Armor.Glyph.common).contains(glyph.getClass())
-				|| Arrays.asList(Armor.Glyph.uncommon).contains(glyph.getClass()))){
-			return true;
-		} else {
-			return false;
-		}
+		return glyph != null && !glyph.curse() && Dungeon.hero != null
+				&& Dungeon.hero.pointsInTalent(Talent.RUNIC_TRANSFERENCE) > 0;
 	}
 
 	public Armor.Glyph getGlyph(){
@@ -88,7 +76,7 @@ public class BrokenSeal extends Item {
 	}
 
 	public void setGlyph( Armor.Glyph glyph ){
-		this.glyph = glyph;
+		this.glyph = glyph != null && !glyph.curse() ? glyph : null;
 	}
 
 	public int maxShield( int armTier, int armLvl ){
@@ -123,62 +111,23 @@ public class BrokenSeal extends Item {
 
 	//outgoing is either the seal itself as an item, or an armor the seal is affixed to
 	public void affixToArmor(Armor armor, Item outgoing){
-		if (armor != null) {
-			if (!armor.cursedKnown){
-				GLog.w(Messages.get(BrokenSeal.class, "unknown_armor"));
-
-			} else if (armor.cursed && (getGlyph() == null || !getGlyph().curse())){
-				GLog.w(Messages.get(BrokenSeal.class, "cursed_armor"));
-
-			} else if (armor.getGlyph() != null && getGlyph() != null &&
-					(canTransferGlyph() || outgoing instanceof BrokenSeal) //if glyph is on the seal in isolation, always allow xfer
-					&& armor.getGlyph().getClass() != getGlyph().getClass()) {
-
-				GameScene.show(new WndOptions(new ItemSprite(ItemSpriteSheet.SEAL),
-						Messages.get(BrokenSeal.class, "choose_title"),
-						Messages.get(BrokenSeal.class, "choose_desc", armor.getGlyph().name(), getGlyph().name()),
-						armor.getGlyph().name(),
-						getGlyph().name()){
-					@Override
-					protected void onSelect(int index) {
-						if (index == -1) return;
-
-						if (outgoing == BrokenSeal.this) {
-							detach(Dungeon.hero.belongings.backpack);
-						} else if (outgoing instanceof Armor){
-							((Armor) outgoing).detachSeal();
-						}
-
-						if (index == 0) setGlyph(null);
-						//if index is 1, then the glyph transfer happens in affixSeal
-
-						GLog.p(Messages.get(BrokenSeal.class, "affix"));
-						Dungeon.hero.sprite.operate(Dungeon.hero.pos);
-						Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
-						armor.affixSeal(BrokenSeal.this);
-					}
-
-					@Override
-					public void hide() {
-						super.hide();
-						Dungeon.hero.next();
-					}
-				});
-
-			} else {
-				if (outgoing == this) {
-					detach(Dungeon.hero.belongings.backpack);
-				} else if (outgoing instanceof Armor){
-					((Armor) outgoing).detachSeal();
-				}
-
-				GLog.p(Messages.get(BrokenSeal.class, "affix"));
-				Dungeon.hero.sprite.operate(Dungeon.hero.pos);
-				Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
-				armor.affixSeal(this);
-				Dungeon.hero.next();
-			}
+		if (armor == null) return;
+		if (!armor.cursedKnown) {
+			GLog.w(Messages.get(BrokenSeal.class, "unknown_armor"));
+			return;
 		}
+		if (armor.cursed) {
+			GLog.w(Messages.get(BrokenSeal.class, "cursed_armor"));
+			return;
+		}
+		if (outgoing == this) detach(Dungeon.hero.belongings.backpack);
+		else if (outgoing instanceof Armor) ((Armor) outgoing).detachSeal();
+		armor.affixSeal(this, () -> {
+			GLog.p(Messages.get(BrokenSeal.class, "affix"));
+			Dungeon.hero.sprite.operate(Dungeon.hero.pos);
+			Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
+			Dungeon.hero.next();
+		});
 	}
 
 	@Override
@@ -239,7 +188,7 @@ public class BrokenSeal extends Item {
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
-		glyph = (Armor.Glyph)bundle.get(GLYPH);
+		setGlyph((Armor.Glyph)bundle.get(GLYPH));
 	}
 
 	public static class WarriorShield extends ShieldBuff {

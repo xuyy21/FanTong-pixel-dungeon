@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Enchanting;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.PurpleParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -35,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSpriteSh
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Callback;
 
 import java.util.ArrayList;
 
@@ -84,30 +86,40 @@ public class Stylus extends Item {
 		return true;
 	}
 	
-	private void inscribe( Armor armor ) {
+	private void inscribe( Item item ) {
 
-		if (!armor.cursedKnown){
+		if (!item.cursedKnown){
 			GLog.w( Messages.get(this, "identify"));
 			return;
-		} else if (armor.cursed || armor.hasCurseGlyph()){
+		} else if (item.cursed
+				|| (item instanceof Armor && ((Armor) item).hasCurseGlyph())
+				|| (item instanceof Weapon && ((Weapon) item).hasCurseEnchant())){
 			GLog.w( Messages.get(this, "cursed"));
 			return;
 		}
 		
-		detach(curUser.belongings.backpack);
+		Hero user = curUser;
+		Callback onApplied = () -> finishInscribe(user, item);
+		if (item instanceof Weapon) {
+			((Weapon) item).enchant(1, onApplied);
+		} else {
+			((Armor) item).inscribe(1, onApplied);
+		}
+	}
+
+	private void finishInscribe(Hero user, Item item) {
+		detach(user.belongings.backpack);
 		Catalog.countUse(getClass());
 
 		GLog.w( Messages.get(this, "inscribed"));
 
-		armor.inscribe();
-		
-		curUser.sprite.operate(curUser.pos);
-		curUser.sprite.centerEmitter().start(PurpleParticle.BURST, 0.05f, 10);
-		Enchanting.show(curUser, armor);
+		user.sprite.operate(user.pos);
+		user.sprite.centerEmitter().start(PurpleParticle.BURST, 0.05f, 10);
+		Enchanting.show(user, item);
 		Sample.INSTANCE.play(Assets.Sounds.BURNING);
 		
-		curUser.spend(TIME_TO_INSCRIBE);
-		curUser.busy();
+		user.spend(TIME_TO_INSCRIBE);
+		user.busy();
 	}
 	
 	@Override
@@ -134,13 +146,13 @@ public class Stylus extends Item {
 
 		@Override
 		public boolean itemSelectable(Item item) {
-			return item instanceof Armor;
+			return item instanceof Armor || item instanceof Weapon;
 		}
 
 		@Override
 		public void onSelect( Item item ) {
 			if (item != null) {
-				Stylus.this.inscribe( (Armor)item );
+				Stylus.this.inscribe(item);
 			}
 		}
 	};

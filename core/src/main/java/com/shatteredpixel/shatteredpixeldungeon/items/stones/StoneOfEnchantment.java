@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.stones;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Enchanting;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
@@ -33,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.utils.Callback;
 
 public class StoneOfEnchantment extends InventoryStone {
 	
@@ -56,27 +58,16 @@ public class StoneOfEnchantment extends InventoryStone {
 			Talent.onRunestoneUsed(curUser, curUser.pos, getClass());
 		}
 		
-		if (item instanceof Weapon) {
-			
-			((Weapon)item).enchant();
-			
-		} else {
-			
-			((Armor)item).inscribe();
-			
-		}
-		
-		curUser.sprite.emitter().start( Speck.factory( Speck.LIGHT ), 0.1f, 5 );
-		Enchanting.show( curUser, item );
-		
-		if (item instanceof Weapon) {
-			GLog.p(Messages.get(this, "weapon"));
-		} else {
-			GLog.p(Messages.get(this, "armor"));
-		}
-		
-		useAnimation();
-		
+		Hero user = curUser;
+		Callback onApplied = () -> {
+			user.sprite.emitter().start(Speck.factory(Speck.LIGHT), 0.1f, 5);
+			Enchanting.show(user, item);
+			GLog.p(Messages.get(this, item instanceof Weapon ? "weapon" : "armor"));
+			useAnimation();
+		};
+		if (item instanceof Weapon) ((Weapon) item).enchant(2, onApplied);
+		else ((Armor) item).inscribe(2, onApplied);
+
 	}
 	
 	@Override

@@ -119,7 +119,8 @@ public class Armor extends EquipableItem {
 	
 	public Augment augment = Augment.NONE;
 	
-	public Glyph glyph;
+	/** Effects run in list order. inscribe(...) still replaces the entire list. */
+	public final ArrayList<Glyph> glyphs = new ArrayList<>();
 	public boolean glyphHardened = false;
 	public boolean curseInfusionBonus = false;
 	public boolean masteryPotionBonus = false;
@@ -138,6 +139,7 @@ public class Armor extends EquipableItem {
 	
 	private static final String USES_LEFT_TO_ID = "uses_left_to_id";
 	private static final String AVAILABLE_USES  = "available_uses";
+	private static final String GLYPHS = "glyphs";
 	private static final String GLYPH			= "glyph";
 	private static final String GLYPH_HARDENED	= "glyph_hardened";
 	private static final String CURSE_INFUSION_BONUS = "curse_infusion_bonus";
@@ -150,7 +152,7 @@ public class Armor extends EquipableItem {
 		super.storeInBundle( bundle );
 		bundle.put( USES_LEFT_TO_ID, usesLeftToID );
 		bundle.put( AVAILABLE_USES, availableUsesToID );
-		bundle.put( GLYPH, glyph );
+		bundle.put( GLYPHS, glyphs );
 		bundle.put( GLYPH_HARDENED, glyphHardened );
 		bundle.put( CURSE_INFUSION_BONUS, curseInfusionBonus );
 		bundle.put( MASTERY_POTION_BONUS, masteryPotionBonus );
@@ -163,7 +165,7 @@ public class Armor extends EquipableItem {
 		super.restoreFromBundle(bundle);
 		usesLeftToID = bundle.getInt( USES_LEFT_TO_ID );
 		availableUsesToID = bundle.getInt( AVAILABLE_USES );
-		inscribe((Glyph) bundle.get(GLYPH));
+		restoreGlyphs(bundle);
 		glyphHardened = bundle.getBoolean(GLYPH_HARDENED);
 		curseInfusionBonus = bundle.getBoolean( CURSE_INFUSION_BONUS );
 		masteryPotionBonus = bundle.getBoolean( MASTERY_POTION_BONUS );
@@ -207,9 +209,11 @@ public class Armor extends EquipableItem {
 	@Override
 	public boolean collect(Bag container) {
 		if(super.collect(container)){
-			if (Dungeon.hero != null && Dungeon.hero.isAlive() && isIdentified() && glyph != null){
-				Catalog.setSeen(glyph.getClass());
-				Statistics.itemTypesDiscovered.add(glyph.getClass());
+			if (Dungeon.hero != null && Dungeon.hero.isAlive() && isIdentified() && getGlyph() != null){
+				for (Glyph effect : glyphs) {
+					Catalog.setSeen(effect.getClass());
+					Statistics.itemTypesDiscovered.add(effect.getClass());
+				}
 			}
 			return true;
 		} else {
@@ -219,9 +223,11 @@ public class Armor extends EquipableItem {
 
 	@Override
 	public Item identify(boolean byHero) {
-		if (glyph != null && byHero && Dungeon.hero != null && Dungeon.hero.isAlive()){
-			Catalog.setSeen(glyph.getClass());
-			Statistics.itemTypesDiscovered.add(glyph.getClass());
+		if (getGlyph() != null && byHero && Dungeon.hero != null && Dungeon.hero.isAlive()){
+			for (Glyph effect : glyphs) {
+				Catalog.setSeen(effect.getClass());
+				Statistics.itemTypesDiscovered.add(effect.getClass());
+			}
 		}
 		return super.identify(byHero);
 	}
@@ -471,10 +477,10 @@ public class Armor extends EquipableItem {
 	public Item upgrade( boolean inscribe ) {
 
 		if (inscribe){
-			if (glyph == null){
+			if (getGlyph() == null){
 				inscribe( Glyph.random() );
 			}
-		} else if (glyph != null) {
+		} else if (getGlyph() != null) {
 			//chance to lose harden buff is 10/20/40/80/100% when upgrading from +6/7/8/9/10
 			if (glyphHardened) {
 				if (level() >= 6 && Random.Float(10) < Math.pow(2, level()-6)){
@@ -516,16 +522,17 @@ public class Armor extends EquipableItem {
             if (Dungeon.hero.buff(BodyForm.BodyFormBuff.class) != null
                     && (defender == Dungeon.hero || defender instanceof PrismaticImage || defender instanceof ShadowClone.ShadowAlly)){
                 trinityGlyph = Dungeon.hero.buff(BodyForm.BodyFormBuff.class).glyph();
-                if (glyph != null && trinityGlyph != null && trinityGlyph.getClass() == glyph.getClass()){
+                if (trinityGlyph != null && getGlyph(trinityGlyph.getClass()) != null){
                     trinityGlyph = null;
                 }
             }
 
 			if (defender instanceof Hero && isEquipped((Hero) defender)
 					&& defender.buff(HolyWard.HolyArmBuff.class) != null){
-				if (glyph != null &&
-						(((Hero) defender).subClass == HeroSubClass.PALADIN || hasCurseGlyph())){
-					damage = glyph.proc( this, attacker, defender, damage );
+				for (Glyph effect : new ArrayList<>(glyphs)) {
+					if (((Hero) defender).subClass == HeroSubClass.PALADIN || effect.curse()) {
+						damage = effect.proc(this, attacker, defender, damage);
+					}
 				}
 				if (trinityGlyph != null){
 					damage = trinityGlyph.proc( this, attacker, defender, damage );
@@ -534,8 +541,8 @@ public class Armor extends EquipableItem {
 				damage -= Math.round(blocking * Glyph.genericProcChanceMultiplier(defender));
 
 			} else {
-				if (glyph != null) {
-					damage = glyph.proc(this, attacker, defender, damage);
+				for (Glyph effect : new ArrayList<>(glyphs)) {
+					damage = effect.proc(this, attacker, defender, damage);
 				}
 				if (trinityGlyph != null){
 					damage = trinityGlyph.proc( this, attacker, defender, damage );
@@ -585,10 +592,10 @@ public class Armor extends EquipableItem {
 	@Override
 	public String name() {
 		if (isEquipped(Dungeon.hero) && !hasCurseGlyph() && Dungeon.hero.buff(HolyWard.HolyArmBuff.class) != null
-			&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || glyph == null)){
+			&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || getGlyph() == null)){
 				return Messages.get(HolyWard.class, "glyph_name", super.name());
 			} else {
-				return glyph != null && (cursedKnown || !glyph.curse()) ? glyph.name( super.name() ) : super.name();
+				return inscribedName(super.name());
 
 		}
 	}
@@ -623,15 +630,11 @@ public class Armor extends EquipableItem {
 		}
 
 		if (isEquipped(Dungeon.hero) && !hasCurseGlyph() && Dungeon.hero.buff(HolyWard.HolyArmBuff.class) != null
-				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || glyph == null)){
+				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || getGlyph() == null)){
 			info += "\n\n" + Messages.capitalize(Messages.get(Armor.class, "inscribed", Messages.get(HolyWard.class, "glyph_name", Messages.get(Glyph.class, "glyph"))));
 			info += " " + Messages.get(HolyWard.class, "glyph_desc");
-		} else if (glyph != null  && (cursedKnown || !glyph.curse())) {
-			info += "\n\n" +  Messages.capitalize(Messages.get(Armor.class, "inscribed", glyph.name()));
-			if (glyphHardened) info += " " + Messages.get(Armor.class, "glyph_hardened");
-			info += " " + glyph.desc();
-		} else if (glyphHardened){
-			info += "\n\n" + Messages.get(Armor.class, "hardened_no_glyph");
+		} else {
+			info += glyphInfo();
 		}
 		
 		if (cursed && isEquipped( Dungeon.hero )) {
@@ -639,7 +642,7 @@ public class Armor extends EquipableItem {
 		} else if (cursedKnown && cursed) {
 			info += "\n\n" + Messages.get(Armor.class, "cursed");
 		} else if (!isIdentified() && cursedKnown){
-			if (glyph != null && glyph.curse()) {
+			if (hasCurseGlyph()) {
 				info += "\n\n" + Messages.get(Armor.class, "weak_cursed");
 			} else {
 				info += "\n\n" + Messages.get(Armor.class, "not_cursed");
@@ -735,58 +738,98 @@ public class Armor extends EquipableItem {
 		return price;
 	}
 
-	public Armor inscribe( Glyph glyph ) {
-		if (glyph == null || !glyph.curse()) curseInfusionBonus = false;
-		this.glyph = glyph;
+	protected String inscribedName(String name) {
+		for (Glyph effect : glyphs) {
+			if (cursedKnown || !effect.curse()) name = effect.name(name);
+		}
+		return name;
+	}
+
+	protected String glyphInfo() {
+		String info = "";
+		for (Glyph effect : glyphs) {
+			if (cursedKnown || !effect.curse()) {
+				info += "\n\n" + Messages.capitalize(Messages.get(Armor.class, "inscribed", effect.name()));
+				if (glyphHardened) info += " " + Messages.get(Armor.class, "glyph_hardened");
+				info += " " + effect.desc();
+			}
+		}
+		if (info.isEmpty() && glyphHardened) info += "\n\n" + Messages.get(Armor.class, "hardened_no_glyph");
+		return info;
+	}
+
+	/** First effect for existing single-effect selection and transfer workflows. */
+	public Glyph getGlyph() {
+		return glyphs.isEmpty() ? null : glyphs.get(0);
+	}
+
+	public <T extends Glyph> T getGlyph(Class<T> type) {
+		for (Glyph effect : glyphs) {
+			if (effect.getClass() == type) return type.cast(effect);
+		}
+		return null;
+	}
+
+	private void restoreGlyphs(Bundle bundle) {
+		glyphs.clear();
+		if (bundle.contains(GLYPHS)) {
+			for (Bundlable effect : bundle.getCollection(GLYPHS)) {
+				if (effect instanceof Glyph) glyphs.add((Glyph) effect);
+			}
+		} else {
+			Glyph effect = (Glyph) bundle.get(GLYPH);
+			if (effect != null) glyphs.add(effect);
+		}
+	}
+
+	public Armor inscribe( Glyph gl ) {
+		if (gl == null || !gl.curse()) curseInfusionBonus = false;
+		glyphs.clear();
+		if (gl != null) glyphs.add(gl);
 		updateQuickslot();
 		//the hero needs runic transference to actually transfer, but we still attach the glyph here
 		// in case they take that talent in the future
 		if (seal != null){
-			seal.setGlyph(glyph);
+			seal.setGlyph(gl);
 		}
-		if (glyph != null && isIdentified() && Dungeon.hero != null
+		if (gl != null && isIdentified() && Dungeon.hero != null
 				&& Dungeon.hero.isAlive() && Dungeon.hero.belongings.contains(this)){
-			Catalog.setSeen(glyph.getClass());
+			Catalog.setSeen(gl.getClass());
 		}
 		return this;
 	}
 
 	public Armor inscribe() {
 
-		Class<? extends Glyph> oldGlyphClass = glyph != null ? glyph.getClass() : null;
+		Class<? extends Glyph> oldGlyphClass = getGlyph() != null ? getGlyph().getClass() : null;
 		Glyph gl = Glyph.random( oldGlyphClass );
 
 		return inscribe( gl );
 	}
 
-	public boolean hasGlyph(Class<?extends Glyph> type, Char owner) {
-		if (owner.buff(MagicImmune.class) != null) {
-			return false;
-		} else if (glyph != null
-				&& !glyph.curse()
-				&& owner instanceof Hero
-				&& isEquipped((Hero) owner)
+	public boolean hasGlyph(Class<? extends Glyph> type, Char owner) {
+		if (owner.buff(MagicImmune.class) != null) return false;
+		Glyph effect = getGlyph(type);
+		boolean suppressed = effect != null && !effect.curse()
+				&& owner instanceof Hero && isEquipped((Hero) owner)
 				&& owner.buff(HolyWard.HolyArmBuff.class) != null
-				&& ((Hero) owner).subClass != HeroSubClass.PALADIN){
-			return false;
-		} else if (owner.buff(BodyForm.BodyFormBuff.class) != null
+				&& ((Hero) owner).subClass != HeroSubClass.PALADIN;
+		if (suppressed) return false;
+		if (owner.buff(BodyForm.BodyFormBuff.class) != null
 				&& owner.buff(BodyForm.BodyFormBuff.class).glyph() != null
-				&& owner.buff(BodyForm.BodyFormBuff.class).glyph().getClass().equals(type)){
-			return true;
-		} else if (glyph != null) {
-			return glyph.getClass() == type;
-		} else {
-			return false;
-		}
+				&& owner.buff(BodyForm.BodyFormBuff.class).glyph().getClass() == type) return true;
+		return effect != null;
 	}
 
-	//these are not used to process specific glyph effects, so magic immune doesn't affect them
-	public boolean hasGoodGlyph(){
-		return glyph != null && !glyph.curse();
+	// General status queries also work while magic immune.
+	public boolean hasGoodGlyph() {
+		for (Glyph effect : glyphs) if (!effect.curse()) return true;
+		return false;
 	}
 
-	public boolean hasCurseGlyph(){
-		return glyph != null && glyph.curse();
+	public boolean hasCurseGlyph() {
+		for (Glyph effect : glyphs) if (effect.curse()) return true;
+		return false;
 	}
 
 	private static ItemSprite.Glowing HOLY = new ItemSprite.Glowing( 0xFFFF00 );
@@ -794,10 +837,14 @@ public class Armor extends EquipableItem {
 	@Override
 	public ItemSprite.Glowing glowing() {
 		if (isEquipped(Dungeon.hero) && !hasCurseGlyph() && Dungeon.hero.buff(HolyWard.HolyArmBuff.class) != null
-				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || glyph == null)){
+				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || getGlyph() == null)){
 			return HOLY;
 		} else {
-			return glyph != null && (cursedKnown || !glyph.curse()) ? glyph.glowing() : null;
+			ArrayList<ItemSprite.Glowing> glows = new ArrayList<>();
+			for (Glyph effect : glyphs) {
+				if (cursedKnown || !effect.curse()) glows.add(effect.glowing());
+			}
+			return ItemSprite.Glowing.combine(glows);
 		}
 	}
 	

@@ -51,7 +51,7 @@ public class Enchanting extends ItemSprite {
 		//originToCenter();
 
 		if (item.glowing() != null) {
-			color = item.glowing().color;
+			color = item.glowing().colors.get(0).color;
 		} else {
 			color = -1;
 		}

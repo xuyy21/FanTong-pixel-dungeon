@@ -227,13 +227,13 @@ public class Crystal extends Weapon.Enchantment {
 			if (Regeneration.regenOn()){
 				if (target instanceof Hero) {
 					for (Weapon w : ((Hero) target).belongings.getAllItems(Weapon.class)) {
-						if (w.enchantment instanceof Crystal) {
-							((Crystal) w.enchantment).repair(w, false, 0.2f);
+						if (w.getEnchantment(Crystal.class) != null) {
+							w.getEnchantment(Crystal.class).repair(w, false, 0.2f);
 						}
 					}
 					DriedRose rose = ((Hero) target).belongings.getItem(DriedRose.class);
-					if (rose != null && rose.ghostWeapon() != null && rose.ghostWeapon().enchantment instanceof Crystal){
-						((Crystal) rose.ghostWeapon().enchantment).repair(rose.ghostWeapon(), true, 0.2f);
+					if (rose != null && rose.ghostWeapon() != null && rose.ghostWeapon().getEnchantment(Crystal.class) != null){
+						rose.ghostWeapon().getEnchantment(Crystal.class).repair(rose.ghostWeapon(), true, 0.2f);
 					}
 				}
 			}

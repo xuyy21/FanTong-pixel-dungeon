@@ -130,14 +130,14 @@ public class BrokenSeal extends Item {
 			} else if (armor.cursed && (getGlyph() == null || !getGlyph().curse())){
 				GLog.w(Messages.get(BrokenSeal.class, "cursed_armor"));
 
-			} else if (armor.glyph != null && getGlyph() != null &&
+			} else if (armor.getGlyph() != null && getGlyph() != null &&
 					(canTransferGlyph() || outgoing instanceof BrokenSeal) //if glyph is on the seal in isolation, always allow xfer
-					&& armor.glyph.getClass() != getGlyph().getClass()) {
+					&& armor.getGlyph().getClass() != getGlyph().getClass()) {
 
 				GameScene.show(new WndOptions(new ItemSprite(ItemSpriteSheet.SEAL),
 						Messages.get(BrokenSeal.class, "choose_title"),
-						Messages.get(BrokenSeal.class, "choose_desc", armor.glyph.name(), getGlyph().name()),
-						armor.glyph.name(),
+						Messages.get(BrokenSeal.class, "choose_desc", armor.getGlyph().name(), getGlyph().name()),
+						armor.getGlyph().name(),
 						getGlyph().name()){
 					@Override
 					protected void onSelect(int index) {

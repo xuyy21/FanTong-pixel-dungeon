@@ -48,8 +48,8 @@ public class Explosive extends Weapon.Enchantment {
 	public int proc( Weapon weapon, Char attacker, Char defender, int damage ) {
 
 		if (weapon instanceof MissileWeapon
-				&& ((MissileWeapon)weapon).parent != null && ((MissileWeapon) weapon).parent.enchantment instanceof Explosive){
-			durability = ((Explosive) ((MissileWeapon) weapon).parent.enchantment).durability;
+				&& ((MissileWeapon)weapon).parent != null && ((MissileWeapon) weapon).parent.getEnchantment(Explosive.class) != null){
+			durability = ((MissileWeapon) weapon).parent.getEnchantment(Explosive.class).durability;
 		}
 
 		//average value of 5, or 20 hits to an explosion
@@ -94,8 +94,8 @@ public class Explosive extends Weapon.Enchantment {
 		}
 
 		if (weapon instanceof MissileWeapon
-				&& ((MissileWeapon)weapon).parent != null && ((MissileWeapon) weapon).parent.enchantment instanceof Explosive){
-			((Explosive) ((MissileWeapon) weapon).parent.enchantment).durability = durability;
+				&& ((MissileWeapon)weapon).parent != null && ((MissileWeapon) weapon).parent.getEnchantment(Explosive.class) != null){
+			((MissileWeapon) weapon).parent.getEnchantment(Explosive.class).durability = durability;
 			durability = 100;
 		}
 

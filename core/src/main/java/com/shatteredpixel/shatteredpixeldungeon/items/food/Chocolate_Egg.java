@@ -31,7 +31,7 @@ public class Chocolate_Egg extends Food{
     public Chocolate_Egg init() {
         if (prize==null) {
             prize = (MeleeWeapon)Generator.randomUsingDefaults(Generator.Category.WEAPON);
-            prize.enchantment = null;
+            prize.enchant(null);
             prize.level(0);
             prize.cursed = false;
             prize.cursedKnown = true;

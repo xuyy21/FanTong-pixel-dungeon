@@ -227,7 +227,7 @@ public class Tengu extends Mob {
 			shuriken.quantity(1);
 			shuriken.cursed = false;
 			shuriken.level(0);
-			shuriken.enchantment = null;
+			shuriken.enchant(null);
 			shuriken.identify(false);
 			Dungeon.level.drop( shuriken, pos ).sprite.drop();
 		}

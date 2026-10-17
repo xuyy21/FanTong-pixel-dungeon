@@ -203,26 +203,25 @@ public class ElementalStrike extends ArmorAbility {
 				Ballistica.STOP_SOLID | Ballistica.STOP_TARGET);
 
 		KindOfWeapon w = hero.belongings.weapon();
-		Weapon.Enchantment enchantment = null;
+		ArrayList<Weapon.Enchantment> enchantments = new ArrayList<>();
 		if (w instanceof MeleeWeapon) {
-			enchantment = ((MeleeWeapon) w).enchantment;
+			enchantments.addAll(((MeleeWeapon) w).enchantments);
 		}
-		Class<?extends Weapon.Enchantment> enchCls = null;
-		if (enchantment != null){
-			enchCls = enchantment.getClass();
-		}
+		if (enchantments.isEmpty()) enchantments.add(null);
 
 		//cast to cells at the tip, rather than all cells, better performance.
-		for (Ballistica ray : cone.outerRays){
-			((MagicMissile)hero.sprite.parent.recycle( MagicMissile.class )).reset(
-					effectTypes.get(enchCls),
-					hero.sprite,
-					ray.path.get(ray.dist),
-					null
-			);
+		for (Weapon.Enchantment enchantment : enchantments) {
+			Class<? extends Weapon.Enchantment> enchCls = enchantment == null ? null : enchantment.getClass();
+			for (Ballistica ray : cone.outerRays){
+				((MagicMissile)hero.sprite.parent.recycle( MagicMissile.class )).reset(
+						effectTypes.get(enchCls),
+						hero.sprite,
+						ray.path.get(ray.dist),
+						null
+				);
+			}
 		}
 
-		Weapon.Enchantment finalEnchantment = enchantment;
 		hero.sprite.attack(target, new Callback() {
 			@Override
 			public void call() {
@@ -239,7 +238,9 @@ public class ElementalStrike extends ArmorAbility {
 					}
 				}
 
-				preAttackEffect(cone, hero, finalEnchantment);
+				for (Weapon.Enchantment enchantment : enchantments) {
+					preAttackEffect(cone, hero, enchantment);
+				}
 
 				if (enemy != null){
 					AttackIndicator.target(enemy);
@@ -249,9 +250,10 @@ public class ElementalStrike extends ArmorAbility {
 					}
 				}
 
-				perCellEffect(cone, finalEnchantment);
-
-				perCharEffect(cone, hero, enemy, finalEnchantment);
+				for (Weapon.Enchantment enchantment : enchantments) {
+					perCellEffect(cone, enchantment);
+					perCharEffect(cone, hero, enemy, enchantment);
+				}
 
 				Invisibility.dispel();
 				hero.spendAndNext(hero.attackDelay());
@@ -721,8 +723,10 @@ public class ElementalStrike extends ArmorAbility {
 		String desc = Messages.get(this, "desc");
 		if (Game.scene() instanceof GameScene){
 			KindOfWeapon w = Dungeon.hero.belongings.weapon();
-			if (w instanceof MeleeWeapon && ((MeleeWeapon) w).enchantment != null){
-				desc += "\n\n" + Messages.get(((MeleeWeapon) w).enchantment, "elestrike_desc");
+			if (w instanceof MeleeWeapon && ((MeleeWeapon) w).getEnchantment() != null){
+				for (Weapon.Enchantment enchantment : ((MeleeWeapon) w).enchantments) {
+					desc += "\n\n" + Messages.get(enchantment, "elestrike_desc");
+				}
 			} else {
 				desc += "\n\n" + Messages.get(this, "generic_desc");
 			}

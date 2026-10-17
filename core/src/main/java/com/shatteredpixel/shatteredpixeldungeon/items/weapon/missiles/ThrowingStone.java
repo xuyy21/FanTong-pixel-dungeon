@@ -105,7 +105,7 @@ public class ThrowingStone extends MissileWeapon {
 	}
 
 	public boolean slingHasEnchant(Char owner ){
-		return sling != null && sling.enchantment != null && owner.buff(MagicImmune.class) == null;
+		return sling != null && sling.getEnchantment() != null && owner.buff(MagicImmune.class) == null;
 	}
 
 	@Override

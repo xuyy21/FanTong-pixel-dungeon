@@ -130,7 +130,7 @@ public class Dart extends MissileWeapon {
 	}
 
 	public boolean crossbowHasEnchant( Char owner ){
-		return bow != null && bow.enchantment != null && owner.buff(MagicImmune.class) == null;
+		return bow != null && bow.getEnchantment() != null && owner.buff(MagicImmune.class) == null;
 	}
 	
 	@Override

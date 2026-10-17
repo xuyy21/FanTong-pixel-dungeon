@@ -266,7 +266,7 @@ public class EscapeCrystal extends Item {
 			Armor.Glyph attached = seal.getGlyph();
 			((Armor) preserve).detachSeal();
 			//glyph always gets preserved
-			if (((Armor) preserve).glyph == null && attached != null){
+			if (((Armor) preserve).getGlyph() == null && attached != null){
 				((Armor) preserve).inscribe(attached);
 			}
 		} else if (preserve instanceof MagesStaff){

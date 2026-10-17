@@ -123,7 +123,7 @@ abstract public class ClassArmor extends Armor {
 		classArmor.level(armor.trueLevel());
 		classArmor.tier = armor.tier;
 		classArmor.augment = armor.augment;
-		classArmor.inscribe(armor.glyph);
+		classArmor.inscribe(armor.getGlyph());
 		if (armor.seal != null) {
 			classArmor.seal = armor.seal;
 		}
@@ -244,7 +244,7 @@ abstract public class ClassArmor extends Armor {
 								curseInfusionBonus = armor.curseInfusionBonus;
 								masteryPotionBonus = armor.masteryPotionBonus;
 								if (armor.checkSeal() != null) {
-									inscribe(armor.glyph);
+									inscribe(armor.getGlyph());
 									seal = armor.checkSeal();
 								} else if (checkSeal() != null){
 									//automates the process of detaching the seal manually
@@ -259,14 +259,14 @@ abstract public class ClassArmor extends Armor {
 									// we assume the player wants the glyph on the destination armor
 									// they can always manually detach first if they don't.
 									// otherwise we automate glyph transfer just like upgrades
-									if (armor.glyph == null && seal.canTransferGlyph()){
+									if (armor.getGlyph() == null && seal.canTransferGlyph()){
 										//do nothing, keep our glyph
 									} else {
-										inscribe(armor.glyph);
+										inscribe(armor.getGlyph());
 										seal.setGlyph(null);
 									}
 								} else {
-									inscribe(armor.glyph);
+									inscribe(armor.getGlyph());
 								}
 
 								if (armor.levelKnown && armor.cursedKnown) {

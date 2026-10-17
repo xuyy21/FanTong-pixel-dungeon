@@ -76,7 +76,7 @@ public class CursingTrap extends Trap {
 
 		KindOfWeapon weapon = hero.belongings.weapon();
 		if (weapon instanceof Weapon && !(weapon instanceof MagesStaff)){
-			if (((Weapon) weapon).enchantment == null) {
+			if (((Weapon) weapon).getEnchantment() == null) {
 				priorityCurse.add(weapon);
 			} else {
 				canCurse.add(weapon);
@@ -85,7 +85,7 @@ public class CursingTrap extends Trap {
 
 		weapon = hero.belongings.secondWep();
 		if (weapon instanceof Weapon && !(weapon instanceof MagesStaff)){
-			if (((Weapon) weapon).enchantment == null) {
+			if (((Weapon) weapon).getEnchantment() == null) {
 				priorityCurse.add(weapon);
 			} else {
 				canCurse.add(weapon);
@@ -94,7 +94,7 @@ public class CursingTrap extends Trap {
 
 		Armor armor = hero.belongings.armor();
 		if (armor != null){
-			if (armor.glyph == null) {
+			if (armor.getGlyph() == null) {
 				priorityCurse.add(armor);
 			} else {
 				canCurse.add(armor);
@@ -118,13 +118,13 @@ public class CursingTrap extends Trap {
 
 		if (item instanceof Weapon){
 			Weapon w = (Weapon) item;
-			if (w.enchantment == null){
+			if (w.getEnchantment() == null){
 				w.enchant(Weapon.Enchantment.randomCurse());
 			}
 		}
 		if (item instanceof Armor){
 			Armor a = (Armor) item;
-			if (a.glyph == null){
+			if (a.getGlyph() == null){
 				a.inscribe(Armor.Glyph.randomCurse());
 			}
 			Item.updateQuickslot();

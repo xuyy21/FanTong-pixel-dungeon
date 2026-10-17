@@ -21,7 +21,7 @@ public class RunicGauntle extends MeleeWeapon{
     @Override
     public boolean doEquip(Hero hero){
         if (super.doEquip(hero)) {
-            if (!cursed && enchantment==null) {
+            if (!cursed && getEnchantment()==null) {
                 enchant();
                 hero.sprite.emitter().start( Speck.factory( Speck.LIGHT ), 0.1f, 5 );
                 Enchanting.show( hero, this );

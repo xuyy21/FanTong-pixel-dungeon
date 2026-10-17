@@ -56,11 +56,11 @@ public class Senior_Reshape extends InventorySpell{
             result.level(0);
             result.quantity(1);
             int level = origin.trueLevel();
-            if (origin.enchantment!=null) {
-                if (Arrays.asList(Weapon.Enchantment.curses).contains(origin.enchantment.getClass())
+            if (origin.getEnchantment()!=null) {
+                if (Arrays.asList(Weapon.Enchantment.curses).contains(origin.getEnchantment().getClass())
                     && Random.Int(2)==0)
                     level += 1;
-                else if (Arrays.asList(Weapon.Enchantment.ex).contains(origin.enchantment.getClass()))
+                else if (Arrays.asList(Weapon.Enchantment.ex).contains(origin.getEnchantment().getClass()))
                     level += 2;
                 else
                     level += 1;
@@ -71,7 +71,7 @@ public class Senior_Reshape extends InventorySpell{
                 result.degrade( -level );
             }
 
-            result.enchantment = null;
+            result.enchant(null);
             result.curseInfusionBonus = origin.curseInfusionBonus;
             result.masteryPotionBonus = origin.masteryPotionBonus;
             result.levelKnown = origin.levelKnown;
@@ -96,11 +96,11 @@ public class Senior_Reshape extends InventorySpell{
             MissileWeapon result = (MissileWeapon) Generator.randomUsingDefaults(Generator.misTiers[origin.tier - 2]);
             result.level(0);
             int level = origin.trueLevel();
-            if (origin.enchantment!=null) {
-                if (Arrays.asList(Weapon.Enchantment.curses).contains(origin.enchantment.getClass())
+            if (origin.getEnchantment()!=null) {
+                if (Arrays.asList(Weapon.Enchantment.curses).contains(origin.getEnchantment().getClass())
                         && Random.Int(2)==0)
                     level += 1;
-                else if (Arrays.asList(Weapon.Enchantment.ex).contains(origin.enchantment.getClass()))
+                else if (Arrays.asList(Weapon.Enchantment.ex).contains(origin.getEnchantment().getClass()))
                     level += 2;
                 else
                     level += 1;
@@ -112,7 +112,7 @@ public class Senior_Reshape extends InventorySpell{
             }
             result.quantity(origin.quantity());
 
-            result.enchantment = null;
+            result.enchant(null);
             result.curseInfusionBonus = origin.curseInfusionBonus;
             result.masteryPotionBonus = origin.masteryPotionBonus;
             result.levelKnown = origin.levelKnown;
@@ -145,11 +145,11 @@ public class Senior_Reshape extends InventorySpell{
             result.level(0);
             result.quantity(1);
             int level = origin.trueLevel();
-            if (origin.glyph!=null) {
-                if (Arrays.asList(Armor.Glyph.curses).contains(origin.glyph.getClass())
+            if (origin.getGlyph()!=null) {
+                if (Arrays.asList(Armor.Glyph.curses).contains(origin.getGlyph().getClass())
                         && Random.Int(2)==0)
                     level += 1;
-                else if (Arrays.asList(Armor.Glyph.ex).contains(origin.glyph.getClass()))
+                else if (Arrays.asList(Armor.Glyph.ex).contains(origin.getGlyph().getClass()))
                     level += 2;
                 else
                     level += 1;
@@ -160,7 +160,7 @@ public class Senior_Reshape extends InventorySpell{
                 result.degrade( -level );
             }
 
-            result.glyph = null;
+            result.inscribe(null);
             result.curseInfusionBonus = origin.curseInfusionBonus;
             result.masteryPotionBonus = origin.masteryPotionBonus;
             result.levelKnown = origin.levelKnown;

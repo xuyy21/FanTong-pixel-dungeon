@@ -65,11 +65,11 @@ public class EX_Enchantment extends InventorySpell{
         }
 
         if (item instanceof Weapon) {
-            return ((Weapon) item).enchantment != null;
+            return ((Weapon) item).getEnchantment() != null;
         }
 
         if (item instanceof Armor) {
-            return ((Armor) item).glyph != null;
+            return ((Armor) item).getGlyph() != null;
         }
 
         return false;
@@ -91,7 +91,7 @@ public class EX_Enchantment extends InventorySpell{
     protected void onItemSelected(Item item) {
         if (item instanceof Weapon) {
             Weapon wep = (Weapon) item;
-            Weapon.Enchantment ench = wep.enchantment;
+            Weapon.Enchantment ench = wep.getEnchantment();
             if (ench instanceof Blazing || ench instanceof Chilling || ench instanceof Shocking) {
                 wep.enchant(new TriElement());
             } else if (ench instanceof Unstable || ench instanceof Grim || ench instanceof Vampiric) {
@@ -111,7 +111,7 @@ public class EX_Enchantment extends InventorySpell{
             Enchanting.show(curUser, wep);
         } else if (item instanceof Armor) {
             Armor arm = (Armor) item;
-            Armor.Glyph glyph = arm.glyph;
+            Armor.Glyph glyph = arm.getGlyph();
             if (glyph instanceof Swiftness || glyph instanceof Obfuscation) {
                 arm.inscribe(new Magic_Steps());
             } else if (glyph instanceof Potential || glyph instanceof Repulsion || glyph instanceof Stone) {

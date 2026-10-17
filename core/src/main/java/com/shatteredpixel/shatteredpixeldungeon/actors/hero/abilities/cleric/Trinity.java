@@ -125,8 +125,7 @@ public class Trinity extends ArmorAbility {
 						@Override
 						protected void onClick() {
 							if (Dungeon.hero.belongings.weapon() != null &&
-									((Weapon)Dungeon.hero.belongings.weapon()).enchantment != null &&
-									((Weapon)Dungeon.hero.belongings.weapon()).enchantment.getClass().equals(bodyForm.getClass())){
+									((Weapon)Dungeon.hero.belongings.weapon()).getEnchantment(bodyForm.getClass().asSubclass(Weapon.Enchantment.class)) != null){
 								GLog.w(Messages.get(Trinity.class, "no_duplicate"));
 								hide();
 							} else {
@@ -165,8 +164,7 @@ public class Trinity extends ArmorAbility {
 						@Override
 						protected void onClick() {
 							if (Dungeon.hero.belongings.armor() != null &&
-									Dungeon.hero.belongings.armor().glyph != null &&
-									(Dungeon.hero.belongings.armor()).glyph.getClass().equals(bodyForm.getClass())){
+									Dungeon.hero.belongings.armor().getGlyph(bodyForm.getClass().asSubclass(Armor.Glyph.class)) != null){
 								GLog.w(Messages.get(Trinity.class, "no_duplicate"));
 								hide();
 							} else {
@@ -371,7 +369,7 @@ public class Trinity extends ArmorAbility {
 						@Override
 						public String name() {
 							//for button tooltips
-							return enchantment.name();
+							return getEnchantment().name();
 						}
 					};
 					if (Dungeon.hero.belongings.weapon() != null){
@@ -385,7 +383,7 @@ public class Trinity extends ArmorAbility {
 						@Override
 						public String name() {
 							//for button tooltips
-							return glyph.name();
+							return getGlyph().name();
 						}
 					};
 					if (Dungeon.hero.belongings.armor() != null){
@@ -453,9 +451,9 @@ public class Trinity extends ArmorAbility {
 					WndItemConfirm.this.hide();
 
 					if (item instanceof MeleeWeapon) {
-						((Trinity)Dungeon.hero.armorAbility).bodyForm = ((MeleeWeapon) item).enchantment;
+						((Trinity)Dungeon.hero.armorAbility).bodyForm = ((MeleeWeapon) item).getEnchantment();
 					} else if (item instanceof Armor) {
-						((Trinity)Dungeon.hero.armorAbility).bodyForm = ((Armor) item).glyph;
+						((Trinity)Dungeon.hero.armorAbility).bodyForm = ((Armor) item).getGlyph();
 					} else if (item instanceof Wand || item instanceof MissileWeapon){
 						((Trinity)Dungeon.hero.armorAbility).mindForm = item;
 					} else {
@@ -477,18 +475,18 @@ public class Trinity extends ArmorAbility {
 
 		private static String getName(Item item){
 			if (item instanceof MeleeWeapon){
-				return ((MeleeWeapon) item).enchantment.name();
+				return ((MeleeWeapon) item).getEnchantment().name();
 			} else if (item instanceof Armor){
-				return (((Armor) item).glyph.name());
+				return (((Armor) item).getGlyph().name());
 			}
 			return item.name();
 		}
 
 		private static String getText(Item item){
 			if (item instanceof MeleeWeapon){
-				return ((MeleeWeapon) item).enchantment.desc() + "\n\n" + trinityItemUseText(((MeleeWeapon) item).enchantment.getClass());
+				return ((MeleeWeapon) item).getEnchantment().desc() + "\n\n" + trinityItemUseText(((MeleeWeapon) item).getEnchantment().getClass());
 			} else if (item instanceof Armor){
-				return ((Armor) item).glyph.desc() + "\n\n" + trinityItemUseText(((Armor) item).glyph.getClass());
+				return ((Armor) item).getGlyph().desc() + "\n\n" + trinityItemUseText(((Armor) item).getGlyph().getClass());
 			} else {
 				return item.desc() + "\n\n" + trinityItemUseText(item.getClass());
 			}

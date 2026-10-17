@@ -319,13 +319,8 @@ abstract public class MissileWeapon extends Weapon {
 	public int proc(Char attacker, Char defender, int damage) {
 		if (attacker == Dungeon.hero && Random.Int(3) < Dungeon.hero.pointsInTalent(Talent.SHARED_ENCHANTMENT)){
 			SpiritBow bow = Dungeon.hero.belongings.getItem(SpiritBow.class);
-			if (bow != null && bow.enchantment != null && Dungeon.hero.buff(MagicImmune.class) == null) {
-				if (bow.enchantment instanceof Crystal){
-					//crystal specifically needs to proc on the bow, but it's just based on dmg so it doesn't really matter
-					damage = bow.enchantment.proc(bow, attacker, defender, damage);
-				} else {
-					damage = bow.enchantment.proc(this, attacker, defender, damage);
-				}
+			if (bow != null && bow.getEnchantment() != null && Dungeon.hero.buff(MagicImmune.class) == null) {
+				damage = bow.procEnchantments(this, attacker, defender, damage, false);
 			}
 		}
 
@@ -503,7 +498,7 @@ abstract public class MissileWeapon extends Weapon {
 			usages *= RingOfSharpshooting.durabilityMultiplier( Dungeon.hero );
 		}
 
-		if (enchantment instanceof Crystal){
+		if (getEnchantment(Crystal.class) != null){
 			usages = Math.min(usages/2f, 30); //cannot exceed 30 uses with crystal enchant
 		}
 
@@ -619,24 +614,24 @@ abstract public class MissileWeapon extends Weapon {
 			//if other has a curse/enchant status that's a higher priority, copy it. in the following order:
 			//curse infused
 			if (!curseInfusionBonus && ((MissileWeapon) other).curseInfusionBonus && ((MissileWeapon) other).hasCurseEnchant()){
-				enchantment = ((MissileWeapon) other).enchantment;
+				enchant(((MissileWeapon) other).getEnchantment());
 				curseInfusionBonus = true;
 				cursed = cursed || other.cursed;
 			//enchanted
 			} else if (!curseInfusionBonus && !hasGoodEnchant() && ((MissileWeapon) other).hasGoodEnchant()){
-				enchantment = ((MissileWeapon) other).enchantment;
+				enchant(((MissileWeapon) other).getEnchantment());
 				cursed = other.cursed;
 			//nothing
 			} else if (!curseInfusionBonus && hasCurseEnchant() && !((MissileWeapon) other).hasCurseEnchant()){
-				enchantment = ((MissileWeapon) other).enchantment;
+				enchant(((MissileWeapon) other).getEnchantment());
 				cursed = other.cursed;
 			}
 			//cursed (no copy as other cannot have a higher priority status)
 
 			//special case for explosive, as it tracks a variable
-			if (((MissileWeapon) other).enchantment instanceof Explosive
-				&& enchantment instanceof Explosive){
-				((Explosive) enchantment).merge((Explosive) ((MissileWeapon) other).enchantment);
+			if (((MissileWeapon) other).getEnchantment(Explosive.class) != null
+				&& getEnchantment(Explosive.class) != null){
+				getEnchantment(Explosive.class).merge(((MissileWeapon) other).getEnchantment(Explosive.class));
 			}
 		}
 		return this;
@@ -657,8 +652,8 @@ abstract public class MissileWeapon extends Weapon {
 			extraThrownLeft = m.extraThrownLeft = true;
 
 			//explosive durability is tracked only in the parent
-			if (m.enchantment instanceof Explosive){
-				((Explosive) m.enchantment).clear();
+			if (m.getEnchantment(Explosive.class) != null){
+				m.getEnchantment(Explosive.class).clear();
 			}
 		}
 		
@@ -707,13 +702,7 @@ abstract public class MissileWeapon extends Weapon {
 			}
 		}
 
-		if (enchantment != null && (cursedKnown || !enchantment.curse())){
-			info += "\n\n" + Messages.capitalize(Messages.get(Weapon.class, "enchanted", enchantment.name()));
-			if (enchantHardened) info += " " + Messages.get(Weapon.class, "enchant_hardened");
-			info += " " + enchantment.desc();
-		} else if (enchantHardened){
-			info += "\n\n" + Messages.get(Weapon.class, "hardened_no_enchant");
-		}
+		info += enchantmentInfo();
 
 		if (cursedKnown && cursed) {
 			info += "\n\n" + Messages.get(Weapon.class, "cursed");
@@ -872,8 +861,8 @@ abstract public class MissileWeapon extends Weapon {
 		public static void filterEnchantOnPickup(Hero h, MissileWeapon w){
 			if (h.buff(UpgradedSetTracker.class) != null){
 				Class<? extends Enchantment> enchantCLS = h.buff(UpgradedSetTracker.class).appliedEnchants.get(w.setID);
-				if (enchantCLS != null && w.enchantment != null && w.enchantment.getClass() != enchantCLS){
-					w.enchantment = null;
+				if (enchantCLS != null && w.getEnchantment() != null && w.getEnchantment().getClass() != enchantCLS){
+					w.enchant(null);
 					w.curseInfusionBonus = false; //must be false as no enchantment
 				}
 			}

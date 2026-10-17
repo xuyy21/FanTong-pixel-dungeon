@@ -48,6 +48,9 @@ import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 import java.nio.Buffer;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class ItemSprite extends MovieClip {
 
@@ -65,6 +68,7 @@ public class ItemSprite extends MovieClip {
 	protected Emitter emitter;
 	private float phase;
 	private boolean glowUp;
+	private int glowIndex;
 	
 	private float dropInterval;
 
@@ -297,6 +301,9 @@ public class ItemSprite extends MovieClip {
 	
 	public synchronized void glow( Glowing glowing ){
 		this.glowing = glowing;
+		phase = 0;
+		glowUp = true;
+		glowIndex = 0;
 		if (glowing == null) resetColor();
 	}
 
@@ -402,24 +409,27 @@ public class ItemSprite extends MovieClip {
 		}
 
 		if (visible && glowing != null) {
-			if (glowUp && (phase += Game.elapsed) > glowing.period) {
+			Glowing.Color color = glowing.colors.get(glowIndex);
+			if (glowUp && (phase += Game.elapsed) > color.period) {
 				
 				glowUp = false;
-				phase = glowing.period;
+				phase = color.period;
 				
 			} else if (!glowUp && (phase -= Game.elapsed) < 0) {
 				
 				glowUp = true;
 				phase = 0;
+				glowIndex = (glowIndex + 1) % glowing.colors.size();
+				color = glowing.colors.get(glowIndex);
 				
 			}
 			
-			float value = phase / glowing.period * 0.6f;
+			float value = phase / color.period * 0.6f;
 			
 			rm = gm = bm = 1 - value;
-			ra = glowing.red * value;
-			ga = glowing.green * value;
-			ba = glowing.blue * value;
+			ra = color.red * value;
+			ga = color.green * value;
+			ba = color.blue * value;
 		}
 	}
 
@@ -436,26 +446,52 @@ public class ItemSprite extends MovieClip {
 	}
 	
 	public static class Glowing {
-		
-		public int color;
-		public float red;
-		public float green;
-		public float blue;
-		public float period;
+
+		/** Immutable sequence; playback state belongs to each ItemSprite. */
+		public final List<Color> colors;
 		
 		public Glowing( int color ) {
 			this( color, 1f );
 		}
 		
 		public Glowing( int color, float period ) {
+			colors = Collections.singletonList(new Color(color, period));
+		}
 
-			this.color = color;
+		public Glowing(List<Glowing> glows) {
+			ArrayList<Color> colors = new ArrayList<>();
+			for (Glowing glow : glows) {
+				if (glow != null) colors.addAll(glow.colors);
+			}
+			if (colors.isEmpty()) throw new IllegalArgumentException("A glow needs at least one color");
+			this.colors = Collections.unmodifiableList(colors);
+		}
 
-			red = (color >> 16) / 255f;
-			green = ((color >> 8) & 0xFF) / 255f;
-			blue = (color & 0xFF) / 255f;
-			
-			this.period = period;
+		public static Glowing combine(List<Glowing> glows) {
+			ArrayList<Glowing> visible = new ArrayList<>();
+			for (Glowing glow : glows) {
+				if (glow != null) visible.add(glow);
+			}
+			if (visible.isEmpty()) return null;
+			return visible.size() == 1 ? visible.get(0) : new Glowing(visible);
+		}
+
+		public static class Color {
+			public final int color;
+			public final float red, green, blue, period;
+
+			public Color(int color, float period) {
+				if (!(period > 0) || Float.isInfinite(period)) {
+					throw new IllegalArgumentException("Glow period must be finite and positive");
+				}
+
+				this.color = color;
+
+				red = ((color >> 16) & 0xFF) / 255f;
+				green = ((color >> 8) & 0xFF) / 255f;
+				blue = (color & 0xFF) / 255f;
+				this.period = period;
+			}
 		}
 	}
 }

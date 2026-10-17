@@ -63,7 +63,7 @@ public class Junior_Reshape extends InventorySpell{
                 result.degrade( -level );
             }
 
-            result.enchantment = origin.enchantment;
+            result.enchant(origin.getEnchantment());
             result.curseInfusionBonus = origin.curseInfusionBonus;
             result.masteryPotionBonus = origin.masteryPotionBonus;
             result.levelKnown = origin.levelKnown;
@@ -73,7 +73,7 @@ public class Junior_Reshape extends InventorySpell{
             result.enchantHardened = origin.enchantHardened;
 
             if (Random.Float() < implement.powerMultiplier(hero, this) * 0.382f) {
-                if (result.enchantment == null) {
+                if (result.getEnchantment() == null) {
                     result.enchant();
                 }
 //                else if (Arrays.asList(Weapon.Enchantment.common).contains(result.enchantment.getClass())
@@ -102,7 +102,7 @@ public class Junior_Reshape extends InventorySpell{
             }
             result.quantity(origin.quantity());
 
-            result.enchantment = origin.enchantment;
+            result.enchant(origin.getEnchantment());
             result.curseInfusionBonus = origin.curseInfusionBonus;
             result.masteryPotionBonus = origin.masteryPotionBonus;
             result.levelKnown = origin.levelKnown;
@@ -112,7 +112,7 @@ public class Junior_Reshape extends InventorySpell{
             result.enchantHardened = origin.enchantHardened;
 
             if (Random.Float() < implement.powerMultiplier(hero, this) * 0.382f) {
-                if (result.enchantment == null) {
+                if (result.getEnchantment() == null) {
                     result.enchant();
                 }
 //                else if (Arrays.asList(Weapon.Enchantment.common).contains(result.enchantment.getClass())
@@ -148,7 +148,7 @@ public class Junior_Reshape extends InventorySpell{
                 result.degrade( -level );
             }
 
-            result.glyph = origin.glyph;
+            result.inscribe(origin.getGlyph());
             result.curseInfusionBonus = origin.curseInfusionBonus;
             result.masteryPotionBonus = origin.masteryPotionBonus;
             result.levelKnown = origin.levelKnown;
@@ -158,7 +158,7 @@ public class Junior_Reshape extends InventorySpell{
             result.glyphHardened = origin.glyphHardened;
 
             if (Random.Float() < implement.powerMultiplier(hero, this) * 0.382f) {
-                if (result.glyph == null) {
+                if (result.getGlyph() == null) {
                     result.inscribe();
                 }
 //                else if (Arrays.asList(Armor.Glyph.common).contains(result.glyph.getClass())

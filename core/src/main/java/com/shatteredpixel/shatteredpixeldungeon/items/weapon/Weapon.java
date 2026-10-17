@@ -136,7 +136,8 @@ abstract public class Weapon extends KindOfWeapon {
 	protected float usesLeftToID = usesToID();
 	protected float availableUsesToID = usesToID()/2f;
 	
-	public Enchantment enchantment;
+	/** Effects run in list order. enchant(...) still replaces the entire list. */
+	public final ArrayList<Enchantment> enchantments = new ArrayList<>();
 	public boolean enchantHardened = false;
 	public boolean curseInfusionBonus = false;
 	public boolean masteryPotionBonus = false;
@@ -150,17 +151,15 @@ abstract public class Weapon extends KindOfWeapon {
             if (Dungeon.hero.buff(BodyForm.BodyFormBuff.class) != null && this instanceof MeleeWeapon
                     && (attacker == Dungeon.hero || attacker instanceof MirrorImage || attacker instanceof ShadowClone.ShadowAlly)){
 				trinityEnchant = Dungeon.hero.buff(BodyForm.BodyFormBuff.class).enchant();
-				if (enchantment != null && trinityEnchant != null && trinityEnchant.getClass() == enchantment.getClass()){
+				if (trinityEnchant != null && getEnchantment(trinityEnchant.getClass()) != null){
 					trinityEnchant = null;
 				}
 			}
 
 			if (attacker instanceof Hero && isEquipped((Hero) attacker)
 					&& attacker.buff(HolyWeapon.HolyWepBuff.class) != null){
-				if (enchantment != null &&
-						(((Hero) attacker).subClass == HeroSubClass.PALADIN || hasCurseEnchant())){
-					damage = enchantment.proc(this, attacker, defender, damage);
-				}
+				damage = procEnchantments(this, attacker, defender, damage,
+						((Hero) attacker).subClass != HeroSubClass.PALADIN);
 				if (defender.isAlive() && trinityEnchant != null){
 					damage = trinityEnchant.proc(this, attacker, defender, damage);
 				}
@@ -170,9 +169,7 @@ abstract public class Weapon extends KindOfWeapon {
 				}
 
 			} else {
-				if (enchantment != null) {
-					damage = enchantment.proc(this, attacker, defender, damage);
-				}
+				damage = procEnchantments(this, attacker, defender, damage, false);
 
 				if (defender.isAlive() && trinityEnchant != null){
 					damage = trinityEnchant.proc(this, attacker, defender, damage);
@@ -214,6 +211,28 @@ abstract public class Weapon extends KindOfWeapon {
 		return damage;
 	}
 
+	/** Process only the stored enchantments, without identification or holy bonus damage. */
+	public int procEnchantments(Weapon procWeapon, Char attacker, Char defender, int damage, boolean cursesOnly) {
+		if (attacker.buff(MagicImmune.class) != null) return damage;
+		Enchantment.ProcContext previous = Enchantment.procContext.get();
+		// Share consumed one-use boosts across the effects of this hit.
+		boolean grouped = enchantments.size() > 1;
+		if (grouped) Enchantment.procContext.set(new Enchantment.ProcContext(attacker));
+		try {
+			for (Enchantment effect : new ArrayList<>(enchantments)) {
+				if (!cursesOnly || effect.curse()) {
+					damage = effect.proc(effect instanceof Crystal ? this : procWeapon, attacker, defender, damage);
+				}
+			}
+			return damage;
+		} finally {
+			if (grouped) {
+				if (previous == null) Enchantment.procContext.remove();
+				else Enchantment.procContext.set(previous);
+			}
+		}
+	}
+
 	public void onHeroGainExp( float levelPercent, Hero hero ){
 		levelPercent *= Talent.itemIDSpeedFactor(hero, this);
 		if (!levelKnown && (isEquipped(hero) || this instanceof MissileWeapon)
@@ -225,6 +244,7 @@ abstract public class Weapon extends KindOfWeapon {
 
 	private static final String USES_LEFT_TO_ID = "uses_left_to_id";
 	private static final String AVAILABLE_USES  = "available_uses";
+	private static final String ENCHANTMENTS = "enchantments";
 	private static final String ENCHANTMENT	    = "enchantment";
 	private static final String ENCHANT_HARDENED = "enchant_hardened";
 	private static final String CURSE_INFUSION_BONUS = "curse_infusion_bonus";
@@ -236,7 +256,7 @@ abstract public class Weapon extends KindOfWeapon {
 		super.storeInBundle( bundle );
 		bundle.put( USES_LEFT_TO_ID, usesLeftToID );
 		bundle.put( AVAILABLE_USES, availableUsesToID );
-		bundle.put( ENCHANTMENT, enchantment );
+		bundle.put( ENCHANTMENTS, enchantments );
 		bundle.put( ENCHANT_HARDENED, enchantHardened );
 		bundle.put( CURSE_INFUSION_BONUS, curseInfusionBonus );
 		bundle.put( MASTERY_POTION_BONUS, masteryPotionBonus );
@@ -248,7 +268,7 @@ abstract public class Weapon extends KindOfWeapon {
 		super.restoreFromBundle( bundle );
 		usesLeftToID = bundle.getFloat( USES_LEFT_TO_ID );
 		availableUsesToID = bundle.getFloat( AVAILABLE_USES );
-		enchantment = (Enchantment)bundle.get( ENCHANTMENT );
+		restoreEnchantments(bundle);
 		enchantHardened = bundle.getBoolean( ENCHANT_HARDENED );
 		curseInfusionBonus = bundle.getBoolean( CURSE_INFUSION_BONUS );
 		masteryPotionBonus = bundle.getBoolean( MASTERY_POTION_BONUS );
@@ -266,9 +286,11 @@ abstract public class Weapon extends KindOfWeapon {
 	@Override
 	public boolean collect(Bag container) {
 		if(super.collect(container)){
-			if (Dungeon.hero != null && Dungeon.hero.isAlive() && isIdentified() && enchantment != null){
-				Catalog.setSeen(enchantment.getClass());
-				Statistics.itemTypesDiscovered.add(enchantment.getClass());
+			if (Dungeon.hero != null && Dungeon.hero.isAlive() && isIdentified() && getEnchantment() != null){
+				for (Enchantment effect : enchantments) {
+					Catalog.setSeen(effect.getClass());
+					Statistics.itemTypesDiscovered.add(effect.getClass());
+				}
 			}
 			return true;
 		} else {
@@ -278,9 +300,11 @@ abstract public class Weapon extends KindOfWeapon {
 
 	@Override
 	public Item identify(boolean byHero) {
-		if (enchantment != null && byHero && Dungeon.hero != null && Dungeon.hero.isAlive()){
-			Catalog.setSeen(enchantment.getClass());
-			Statistics.itemTypesDiscovered.add(enchantment.getClass());
+		if (getEnchantment() != null && byHero && Dungeon.hero != null && Dungeon.hero.isAlive()){
+			for (Enchantment effect : enchantments) {
+				Catalog.setSeen(effect.getClass());
+				Statistics.itemTypesDiscovered.add(effect.getClass());
+			}
 		}
 		return super.identify(byHero);
 	}
@@ -304,7 +328,7 @@ abstract public class Weapon extends KindOfWeapon {
 
 		float ACC = this.ACC;
 
-		if (owner.buff(Wayward.WaywardBuff.class) != null && enchantment instanceof Wayward){
+		if (owner.buff(Wayward.WaywardBuff.class) != null && getEnchantment(Wayward.class) != null){
 			ACC /= 5;
 		}
 
@@ -354,12 +378,10 @@ abstract public class Weapon extends KindOfWeapon {
 			reach += 1;
 		}
 		if (hasEnchant(Projecting.class, owner)){
-			return reach + Math.round(Enchantment.genericProcChanceMultiplier(owner));
-		} else if (hasEnchant(YinYang.class, owner)) {
-			return reach + 1;
-		} else {
-			return reach;
+			reach += Math.round(Enchantment.genericProcChanceMultiplier(owner));
 		}
+		if (hasEnchant(YinYang.class, owner)) reach += 1;
+		return reach;
 	}
 
 	public int STRReq(){
@@ -390,10 +412,10 @@ abstract public class Weapon extends KindOfWeapon {
 	public Item upgrade(boolean enchant ) {
 
 		if (enchant){
-			if (enchantment == null){
+			if (getEnchantment() == null){
 				enchant(Enchantment.random());
 			}
-		} else if (enchantment != null) {
+		} else if (getEnchantment() != null) {
 			//chance to lose harden buff is 10/20/40/80/100% when upgrading from +6/7/8/9/10
 			if (enchantHardened){
 				if (level() >= 6 && Random.Float(10) < Math.pow(2, level()-6)){
@@ -409,8 +431,8 @@ abstract public class Weapon extends KindOfWeapon {
 				enchant(null);
 			}
 			//if we still have a crystal enchant, repair it (just like thrown weapon repair)
-			if (enchantment instanceof Crystal){
-				((Crystal) enchantment).repair(this, false, 100);
+			if (getEnchantment(Crystal.class) != null){
+				getEnchantment(Crystal.class).repair(this, false, 100);
 			}
 		}
 		
@@ -422,10 +444,10 @@ abstract public class Weapon extends KindOfWeapon {
 	@Override
 	public String name() {
 		if (isEquipped(Dungeon.hero) && !hasCurseEnchant() && Dungeon.hero.buff(HolyWeapon.HolyWepBuff.class) != null
-			&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || enchantment == null)){
+			&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || getEnchantment() == null)){
 				return Messages.get(HolyWeapon.class, "ench_name", super.name());
 			} else {
-				return enchantment != null && (cursedKnown || !enchantment.curse()) ? enchantment.name(super.name()) : super.name();
+				return enchantedName(super.name());
 
 		}
 	}
@@ -463,9 +485,54 @@ abstract public class Weapon extends KindOfWeapon {
 		return this;
 	}
 	
+	protected String enchantedName(String name) {
+		for (Enchantment effect : enchantments) {
+			if (cursedKnown || !effect.curse()) name = effect.name(name);
+		}
+		return name;
+	}
+
+	protected String enchantmentInfo() {
+		String info = "";
+		for (Enchantment effect : enchantments) {
+			if (cursedKnown || !effect.curse()) {
+				info += "\n\n" + Messages.capitalize(Messages.get(Weapon.class, "enchanted", effect.name()));
+				if (enchantHardened) info += " " + Messages.get(Weapon.class, "enchant_hardened");
+				info += " " + effect.desc();
+			}
+		}
+		if (info.isEmpty() && enchantHardened) info += "\n\n" + Messages.get(Weapon.class, "hardened_no_enchant");
+		return info;
+	}
+
+	/** First effect for existing single-effect selection and transfer workflows. */
+	public Enchantment getEnchantment() {
+		return enchantments.isEmpty() ? null : enchantments.get(0);
+	}
+
+	public <T extends Enchantment> T getEnchantment(Class<T> type) {
+		for (Enchantment effect : enchantments) {
+			if (effect.getClass() == type) return type.cast(effect);
+		}
+		return null;
+	}
+
+	private void restoreEnchantments(Bundle bundle) {
+		enchantments.clear();
+		if (bundle.contains(ENCHANTMENTS)) {
+			for (Bundlable effect : bundle.getCollection(ENCHANTMENTS)) {
+				if (effect instanceof Enchantment) enchantments.add((Enchantment) effect);
+			}
+		} else {
+			Enchantment effect = (Enchantment) bundle.get(ENCHANTMENT);
+			if (effect != null) enchantments.add(effect);
+		}
+	}
+
 	public Weapon enchant( Enchantment ench ) {
 		if (ench == null || !ench.curse()) curseInfusionBonus = false;
-		enchantment = ench;
+		enchantments.clear();
+		if (ench != null) enchantments.add(ench);
 		updateQuickslot();
 		if (ench != null && isIdentified() && Dungeon.hero != null
 				&& Dungeon.hero.isAlive() && Dungeon.hero.belongings.contains(this)){
@@ -477,40 +544,35 @@ abstract public class Weapon extends KindOfWeapon {
 
 	public Weapon enchant() {
 
-		Class<? extends Enchantment> oldEnchantment = enchantment != null ? enchantment.getClass() : null;
+		Class<? extends Enchantment> oldEnchantment = getEnchantment() != null ? getEnchantment().getClass() : null;
 		Enchantment ench = Enchantment.random( oldEnchantment );
 
 		return enchant( ench );
 	}
 
-	public boolean hasEnchant(Class<?extends Enchantment> type, Char owner) {
-		if (owner.buff(MagicImmune.class) != null) {
-			return false;
-		} else if (enchantment != null
-				&& !enchantment.curse()
-				&& owner instanceof Hero
-				&& isEquipped((Hero) owner)
+	public boolean hasEnchant(Class<? extends Enchantment> type, Char owner) {
+		if (owner.buff(MagicImmune.class) != null) return false;
+		Enchantment effect = getEnchantment(type);
+		boolean suppressed = effect != null && !effect.curse()
+				&& owner instanceof Hero && isEquipped((Hero) owner)
 				&& owner.buff(HolyWeapon.HolyWepBuff.class) != null
-				&& ((Hero) owner).subClass != HeroSubClass.PALADIN) {
-			return false;
-		} else if (owner.buff(BodyForm.BodyFormBuff.class) != null
+				&& ((Hero) owner).subClass != HeroSubClass.PALADIN;
+		if (suppressed) return false;
+		if (owner.buff(BodyForm.BodyFormBuff.class) != null
 				&& owner.buff(BodyForm.BodyFormBuff.class).enchant() != null
-				&& owner.buff(BodyForm.BodyFormBuff.class).enchant().getClass().equals(type)){
-			return true;
-		} else if (enchantment != null) {
-			return enchantment.getClass() == type;
-		} else {
-			return false;
-		}
-	}
-	
-	//these are not used to process specific enchant effects, so magic immune doesn't affect them
-	public boolean hasGoodEnchant(){
-		return enchantment != null && !enchantment.curse();
+				&& owner.buff(BodyForm.BodyFormBuff.class).enchant().getClass() == type) return true;
+		return effect != null;
 	}
 
-	public boolean hasCurseEnchant(){
-		return enchantment != null && enchantment.curse();
+	// General status queries also work while magic immune.
+	public boolean hasGoodEnchant() {
+		for (Enchantment effect : enchantments) if (!effect.curse()) return true;
+		return false;
+	}
+
+	public boolean hasCurseEnchant() {
+		for (Enchantment effect : enchantments) if (effect.curse()) return true;
+		return false;
 	}
 
 	private static ItemSprite.Glowing HOLY = new ItemSprite.Glowing( 0xFFFF00 );
@@ -518,14 +580,29 @@ abstract public class Weapon extends KindOfWeapon {
 	@Override
 	public ItemSprite.Glowing glowing() {
 		if (isEquipped(Dungeon.hero) && !hasCurseEnchant() && Dungeon.hero.buff(HolyWeapon.HolyWepBuff.class) != null
-				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || enchantment == null)){
+				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || getEnchantment() == null)){
 			return HOLY;
 		} else {
-			return enchantment != null && (cursedKnown || !enchantment.curse()) ? enchantment.glowing() : null;
+			ArrayList<ItemSprite.Glowing> glows = new ArrayList<>();
+			for (Enchantment effect : enchantments) {
+				if (cursedKnown || !effect.curse()) glows.add(effect.glowing());
+			}
+			return ItemSprite.Glowing.combine(glows);
 		}
 	}
 
 	public static abstract class Enchantment implements Bundlable {
+
+		private static final ThreadLocal<ProcContext> procContext = new ThreadLocal<>();
+
+		private static class ProcContext {
+			final Char attacker;
+			Float multiplier;
+
+			ProcContext(Char attacker) {
+				this.attacker = attacker;
+			}
+		}
 
 		public static final Class<?>[] common = new Class<?>[]{
 				Blazing.class, Chilling.class, Kinetic.class, Shocking.class, Venomous.class
@@ -567,6 +644,10 @@ abstract public class Weapon extends KindOfWeapon {
 		}
 
 		public static float genericProcChanceMultiplier( Char attacker ){
+			ProcContext context = procContext.get();
+			if (context != null && context.attacker == attacker && context.multiplier != null) {
+				return context.multiplier;
+			}
 			float multi = RingOfArcana.enchantPowerMultiplier(attacker);
 
 			Berserk rage = attacker.buff(Berserk.class);
@@ -602,6 +683,7 @@ abstract public class Weapon extends KindOfWeapon {
 				multi += 0.2f;
 			}
 
+			if (context != null && context.attacker == attacker) context.multiplier = multi;
 			return multi;
 		}
 

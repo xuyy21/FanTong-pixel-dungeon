@@ -75,8 +75,8 @@ public class RunicAsh extends Item {
                     ashQuantity += 2 * i.level();
                 }
 
-                if (i instanceof MeleeWeapon && ((MeleeWeapon) i).enchantment != null) {
-                    Class ench = ((MeleeWeapon) i).enchantment.getClass();
+                if (i instanceof MeleeWeapon && ((MeleeWeapon) i).getEnchantment() != null) {
+                    Class ench = ((MeleeWeapon) i).getEnchantment().getClass();
                     if (Arrays.asList(Weapon.Enchantment.curses).contains(ench))
                         continue;
                     else if (Arrays.asList(Weapon.Enchantment.ex).contains(ench))
@@ -84,8 +84,8 @@ public class RunicAsh extends Item {
                     else ashQuantity++;
                 }
 
-                if (i instanceof Armor && ((Armor) i).glyph != null) {
-                    Class glyph = ((Armor) i).glyph.getClass();
+                if (i instanceof Armor && ((Armor) i).getGlyph() != null) {
+                    Class glyph = ((Armor) i).getGlyph().getClass();
                     if (Arrays.asList(Armor.Glyph.curses).contains(glyph))
                         continue;
                     else if (Arrays.asList(Armor.Glyph.ex).contains(glyph))

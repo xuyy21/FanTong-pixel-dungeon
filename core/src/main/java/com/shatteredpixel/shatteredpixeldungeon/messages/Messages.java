@@ -36,6 +36,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IllegalFormatException;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /*
 	Simple wrapper class for libGDX I18NBundles.
@@ -189,9 +191,16 @@ public class Messages {
 		return formatters.get(format).format(number);
 	}
 
+	private static final Pattern COLOR_MARKUP = Pattern.compile(
+			"</?(?:color(?:=#[0-9a-f]{6})?|red|green|blue|yellow|cyan|magenta|white|black|gray|grey|orange|purple|pink)>",
+			Pattern.CASE_INSENSITIVE);
+
 	public static String capitalize( String str ){
-		if (str.length() == 0)  return str;
-		else                    return str.substring( 0, 1 ).toUpperCase(locale) + str.substring( 1 );
+		int start = 0;
+		Matcher tags = COLOR_MARKUP.matcher(str);
+		while (start < str.length() && tags.region(start, str.length()).lookingAt()) start = tags.end();
+		if (start == str.length()) return str;
+		return str.substring(0, start) + str.substring(start, start+1).toUpperCase(locale) + str.substring(start+1);
 	}
 
 	//Words which should not be capitalized in title case, mostly prepositions which appear ingame
@@ -206,7 +215,7 @@ public class Messages {
 			String result = "";
 			//split by any unicode space character
 			for (String word : str.split("(?<=\\p{Zs})")){
-				if (noCaps.contains(word.trim().toLowerCase(Locale.ENGLISH).replaceAll(":|[0-9]", ""))){
+				if (noCaps.contains(COLOR_MARKUP.matcher(word).replaceAll("").trim().toLowerCase(Locale.ENGLISH).replaceAll(":|[0-9]", ""))){
 					result += word;
 				} else {
 					result += capitalize(word);

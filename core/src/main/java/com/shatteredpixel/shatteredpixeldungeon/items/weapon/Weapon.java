@@ -85,6 +85,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Scimitar;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.messages.EffectText;
 import com.shatteredpixel.shatteredpixeldungeon.runes.spells.RunicLance;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -453,7 +454,7 @@ abstract public class Weapon extends KindOfWeapon {
 	public String name() {
 		if (isEquipped(Dungeon.hero) && !hasCurseEnchant() && Dungeon.hero.buff(HolyWeapon.HolyWepBuff.class) != null
 			&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || getEnchantment() == null)){
-				return Messages.get(HolyWeapon.class, "ench_name", super.name());
+				return EffectText.name(HolyWeapon.class, "ench_name", super.name(), HOLY);
 			} else {
 				return enchantedName(super.name());
 
@@ -797,13 +798,13 @@ abstract public class Weapon extends KindOfWeapon {
 
 		public String name() {
 			if (!curse())
-				return name( Messages.get(this, "enchant"));
+				return EffectText.color(Messages.get(this, "name", Messages.get(this, "enchant")), glowing());
 			else
-				return name( Messages.get(Item.class, "curse"));
+				return EffectText.color(Messages.get(this, "name", Messages.get(Item.class, "curse")), glowing());
 		}
 
 		public String name( String weaponName ) {
-			return Messages.get(this, "name", weaponName);
+			return EffectText.name(this, "name", weaponName, glowing());
 		}
 
 		public String desc() {

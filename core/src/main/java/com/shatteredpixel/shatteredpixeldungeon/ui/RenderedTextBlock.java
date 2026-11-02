@@ -183,7 +183,8 @@ public class RenderedTextBlock extends Component {
 		ArrayList<Integer> colorStack = new ArrayList<>();
 		boolean highlighting = false;
 		for (String str : tokens){
-			if (highlightingEnabled && COLOR_TAG.matcher(str).matches()) {
+			// Explicit colors also apply to titles which disable '_' / '**' highlighting.
+			if (COLOR_TAG.matcher(str).matches()) {
 				Integer tagColor = tagColor(str);
 				if (tagColor != null) {
 					String name = str.substring(1, str.length()-1).toLowerCase(Locale.ROOT);

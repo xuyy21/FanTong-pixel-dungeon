@@ -76,6 +76,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ParchmentScrap;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ShardOfOblivion;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.messages.EffectText;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSprite;
@@ -631,7 +632,7 @@ public class Armor extends EquipableItem {
 	public String name() {
 		if (isEquipped(Dungeon.hero) && !hasCurseGlyph() && Dungeon.hero.buff(HolyWard.HolyArmBuff.class) != null
 			&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || getGlyph() == null)){
-				return Messages.get(HolyWard.class, "glyph_name", super.name());
+				return EffectText.name(HolyWard.class, "glyph_name", super.name(), HOLY);
 			} else {
 				return inscribedName(super.name());
 
@@ -669,7 +670,7 @@ public class Armor extends EquipableItem {
 
 		if (isEquipped(Dungeon.hero) && !hasCurseGlyph() && Dungeon.hero.buff(HolyWard.HolyArmBuff.class) != null
 				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || getGlyph() == null)){
-			info += "\n\n" + Messages.capitalize(Messages.get(Armor.class, "inscribed", Messages.get(HolyWard.class, "glyph_name", Messages.get(Glyph.class, "glyph"))));
+			info += "\n\n" + Messages.capitalize(Messages.get(Armor.class, "inscribed", EffectText.color(Messages.get(HolyWard.class, "glyph_name", Messages.get(Glyph.class, "glyph")), HOLY)));
 			info += " " + Messages.get(HolyWard.class, "glyph_desc");
 		} else {
 			info += glyphInfo();
@@ -1037,13 +1038,13 @@ public class Armor extends EquipableItem {
 		
 		public String name() {
 			if (!curse())
-				return name( Messages.get(this, "glyph") );
+				return EffectText.color(Messages.get(this, "name", Messages.get(this, "glyph")), glowing());
 			else
-				return name( Messages.get(Item.class, "curse"));
+				return EffectText.color(Messages.get(this, "name", Messages.get(Item.class, "curse")), glowing());
 		}
 		
 		public String name( String armorName ) {
-			return Messages.get(this, "name", armorName);
+			return EffectText.name(this, "name", armorName, glowing());
 		}
 
 		public String desc() {

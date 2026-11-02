@@ -29,6 +29,10 @@ import com.watabou.noosa.RenderedText;
 import com.watabou.noosa.ui.Component;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class RenderedTextBlock extends Component {
 
@@ -49,6 +53,64 @@ public class RenderedTextBlock extends Component {
 	
 	private int hightlightColor = Window.TITLE_COLOR;
 	private boolean highlightingEnabled = true;
+	private final HashMap<RenderedText, Integer> inlineColors = new HashMap<>();
+	private static final Pattern COLOR_TAG = Pattern.compile(
+			"</?[a-zA-Z]+(?:=#[0-9a-fA-F]{6})?>");
+
+	private static Integer namedColor(String name) {
+		switch (name) {
+			case "red": return 0xFF0000;
+			case "green": return 0x00FF00;
+			case "blue": return 0x0000FF;
+			case "yellow": return 0xFFFF00;
+			case "cyan": return 0x00FFFF;
+			case "magenta": return 0xFF00FF;
+			case "white": return 0xFFFFFF;
+			case "black": return 0x000000;
+			case "gray": case "grey": return 0x808080;
+			case "orange": return 0xFFA500;
+			case "purple": return 0x800080;
+			case "pink": return 0xFFC0CB;
+			default: return null;
+		}
+	}
+
+	private static Integer tagColor(String tag) {
+		String name = tag.substring(1, tag.length()-1).toLowerCase(Locale.ROOT);
+		if (name.matches("color=#[0-9a-f]{6}")) {
+			return Integer.parseInt(name.substring(7), 16);
+		}
+		return namedColor(name);
+	}
+
+	// Keep tags intact even on platforms which split Asian text into individual characters.
+	private String[] splitColorTags(String input, boolean platformSplit) {
+		ArrayList<String> result = new ArrayList<>();
+		Matcher matcher = COLOR_TAG.matcher(input);
+		int start = 0;
+		while (matcher.find()) {
+			String tag = matcher.group();
+			String name = tag.substring(2, tag.length()-1).toLowerCase(Locale.ROOT);
+			boolean closing = tag.startsWith("</");
+			if (closing ? !(name.equals("color") || namedColor(name) != null) : tagColor(tag) == null) continue;
+			addTextTokens(result, input.substring(start, matcher.start()), platformSplit);
+			result.add(tag);
+			start = matcher.end();
+		}
+		addTextTokens(result, input.substring(start), platformSplit);
+		return result.toArray(new String[0]);
+	}
+
+	private void addTextTokens(ArrayList<String> result, String input, boolean platformSplit) {
+		if (input.isEmpty()) return;
+		if (platformSplit) {
+			for (String token : Game.platform.splitforTextBlock(input, multiline)) {
+				if (!token.isEmpty()) result.add(token);
+			}
+		} else {
+			result.add(input);
+		}
+	}
 
 	public static final int LEFT_ALIGN = 1;
 	public static final int CENTER_ALIGN = 2;
@@ -69,7 +131,7 @@ public class RenderedTextBlock extends Component {
 
 		if (text != null && !text.equals("")) {
 			
-			tokens = Game.platform.splitforTextBlock(text, multiline);
+			tokens = splitColorTags(text, true);
 			
 			build();
 		}
@@ -78,12 +140,14 @@ public class RenderedTextBlock extends Component {
 	//for manual text block splitting, a space between each word is assumed
 	public void tokens(String... words){
 		StringBuilder fullText = new StringBuilder();
+		ArrayList<String> parts = new ArrayList<>();
 		for (String word : words) {
 			fullText.append(word);
+			for (String part : splitColorTags(word, false)) parts.add(part);
 		}
 		text = fullText.toString();
 
-		tokens = words;
+		tokens = parts.toArray(new String[0]);
 		build();
 	}
 
@@ -114,8 +178,25 @@ public class RenderedTextBlock extends Component {
 		
 		clear();
 		words = new ArrayList<>();
+		inlineColors.clear();
+		ArrayList<String> colorTags = new ArrayList<>();
+		ArrayList<Integer> colorStack = new ArrayList<>();
 		boolean highlighting = false;
 		for (String str : tokens){
+			if (highlightingEnabled && COLOR_TAG.matcher(str).matches()) {
+				Integer tagColor = tagColor(str);
+				if (tagColor != null) {
+					String name = str.substring(1, str.length()-1).toLowerCase(Locale.ROOT);
+					colorTags.add(name.startsWith("color=") ? "color" : name);
+					colorStack.add(tagColor);
+					continue;
+				} else if (str.startsWith("</") && !colorTags.isEmpty()
+						&& colorTags.get(colorTags.size()-1).equals(str.substring(2, str.length()-1).toLowerCase(Locale.ROOT))) {
+					colorTags.remove(colorTags.size()-1);
+					colorStack.remove(colorStack.size()-1);
+					continue;
+				}
+			}
 
 			//if highlighting is enabled, '_' or '**' is used to toggle highlighting on or off
 			// the actual symbols are not rendered
@@ -128,7 +209,11 @@ public class RenderedTextBlock extends Component {
 			} else {
 				RenderedText word = new RenderedText(str, size);
 				
-				if (highlighting) word.hardlight(hightlightColor);
+				if (!colorStack.isEmpty()) {
+					int inlineColor = colorStack.get(colorStack.size()-1);
+					inlineColors.put(word, inlineColor);
+					word.hardlight(inlineColor);
+				} else if (highlighting) word.hardlight(hightlightColor);
 				else if (color != -1) word.hardlight(color);
 				word.scale.set(zoom);
 				
@@ -152,14 +237,17 @@ public class RenderedTextBlock extends Component {
 	public synchronized void hardlight(int color){
 		this.color = color;
 		for (RenderedText word : words) {
-			if (word != null) word.hardlight( color );
+			if (word != null) word.hardlight(inlineColors.containsKey(word) ? inlineColors.get(word) : color);
 		}
 	}
 	
 	public synchronized void resetColor(){
 		this.color = -1;
 		for (RenderedText word : words) {
-			if (word != null) word.resetColor();
+			if (word != null) {
+				if (inlineColors.containsKey(word)) word.hardlight(inlineColors.get(word));
+				else word.resetColor();
+			}
 		}
 	}
 	

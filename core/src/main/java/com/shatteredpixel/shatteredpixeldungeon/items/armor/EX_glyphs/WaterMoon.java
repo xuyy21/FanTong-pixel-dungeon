@@ -97,6 +97,7 @@ public class WaterMoon extends Armor.Glyph {
 
         public void setLevel(int lvl) {
             level = lvl;
+            defenseSkill = 27 + 3 * Dungeon.scalingDepth() + 3 * level;
         }
 
         @Override
@@ -124,15 +125,6 @@ public class WaterMoon extends Armor.Glyph {
         public void restoreFromBundle( Bundle bundle ){
             super.restoreFromBundle(bundle);
             level = bundle.getInt(LEVEL);
-        }
-
-        @Override
-        public int defenseSkill(Char enemy) {
-            if (surprisedBy(enemy) || paralysed > 0 || (alignment == Alignment.ALLY && enemy == Dungeon.hero)){
-                return 0;
-            }
-
-            return 27 + 3 * Dungeon.scalingDepth() + 3 * level;
         }
     }
 

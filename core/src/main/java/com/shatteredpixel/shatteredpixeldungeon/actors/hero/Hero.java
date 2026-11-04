@@ -536,8 +536,7 @@ public class Hero extends Char {
 	public int attackSkill( Char target ) {
 		KindOfWeapon wep = belongings.attackingWeapon();
 		
-		float accuracy = 1;
-		accuracy *= RingOfAccuracy.accuracyMultiplier( this );
+		float accuracy = super.attackSkill(target);
 
 		int accuracyBonus = 0;
 		if (buff(GoldenPower.GoldenPowerBuff.class)!=null) {
@@ -585,15 +584,11 @@ public class Hero extends Char {
 				accuracy *= 1f + pointsInTalent(Talent.PROJECTILE_MOMENTUM)/2f;
 			}
 		}
-
-		if (buff(Scimitar.SwordDance.class) != null){
-			accuracy *= 1.50f;
-		}
 		
 		if (!RingOfForce.fightingUnarmed(this)) {
-			return Math.max(1, Math.round(baseAttackSkill(target) * accuracy * wep.accuracyFactor( this, target )) + accuracyBonus);
+			return Math.max(1, Math.round(accuracy * wep.accuracyFactor( this, target )) + accuracyBonus);
 		} else {
-			return Math.max(1, Math.round(baseAttackSkill(target) * accuracy) + accuracyBonus);
+			return Math.max(1, Math.round(accuracy) + accuracyBonus);
 		}
 	}
 	
@@ -606,16 +601,8 @@ public class Hero extends Char {
 			}
 			return INFINITE_EVASION;
 		}
-
-		if (buff(RoundShield.GuardTracker.class) != null){
-			return INFINITE_EVASION;
-		}
 		
-		float evasion = baseDefenseSkill(enemy);
-		
-		evasion *= RingOfEvasion.evasionMultiplier( this );
-
-		evasion *= WaterMoon.evasionMultiplier(this);
+		float evasion = super.defenseSkill(enemy);
 
 		if (buff(Talent.LiquidAgilEVATracker.class) != null){
 			if (pointsInTalent(Talent.LIQUID_AGILITY) == 1){
@@ -623,10 +610,6 @@ public class Hero extends Char {
 			} else if (pointsInTalent(Talent.LIQUID_AGILITY) == 2){
 				return INFINITE_EVASION;
 			}
-		}
-
-		if (buff(Quarterstaff.DefensiveStance.class) != null){
-			evasion *= 3;
 		}
 		
 		if (paralysed > 0) {

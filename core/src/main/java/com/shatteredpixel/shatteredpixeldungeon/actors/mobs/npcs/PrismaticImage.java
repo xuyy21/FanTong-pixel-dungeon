@@ -161,16 +161,17 @@ public class PrismaticImage extends NPC {
 	public int attackSkill( Char target ) {
 		if (hero != null) {
 			//same base attack skill as hero, benefits from accuracy ring
-			return (int)((9 + hero.lvl) * RingOfAccuracy.accuracyMultiplier(hero));
+			attackSkill = 9 + hero.lvl;
+			return (int)(super.attackSkill(target) * RingOfAccuracy.accuracyMultiplier(hero));
 		} else {
 			return 0;
 		}
 	}
-	
+
 	@Override
-	public int defenseSkill(Char enemy) {
+	public int baseDefenseSkill(Char enemy) {
 		if (hero != null) {
-			int baseEvasion = 4 + hero.lvl;
+			defenseSkill = 4 + hero.lvl;
 			int heroEvasion = (int)((4 + hero.lvl) * RingOfEvasion.evasionMultiplier( hero ));
 			if (hero.belongings.armor() != null){
 				heroEvasion = (int)hero.belongings.armor().evasionFactor(this, heroEvasion);
@@ -178,7 +179,7 @@ public class PrismaticImage extends NPC {
 
 			//if the hero has more/less evasion, 50% of it is applied
 			//includes ring of evasion and armor boosts
-			return super.defenseSkill(enemy) * (baseEvasion + heroEvasion) / 2;
+			return (defenseSkill + heroEvasion) / 2;
 		} else {
 			return 0;
 		}

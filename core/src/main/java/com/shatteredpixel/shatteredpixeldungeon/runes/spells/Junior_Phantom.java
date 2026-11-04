@@ -57,6 +57,7 @@ public class Junior_Phantom extends TargetedSpell{
     public static class Phantom extends NPC {
         {
             attackSkill = 0;
+            defenseSkill = 18 + 2 * Dungeon.scalingDepth();
             spriteClass = PhantomSprite.class;
 
             HP = HT = 1;
@@ -119,11 +120,6 @@ public class Junior_Phantom extends TargetedSpell{
         @Override
         protected boolean getFurther(int target) {
             return false;
-        }
-
-        @Override
-        public int defenseSkill(Char enemy) {
-            return 18 + 2 * Dungeon.scalingDepth();
         }
 
         public static String TYPE = "type";

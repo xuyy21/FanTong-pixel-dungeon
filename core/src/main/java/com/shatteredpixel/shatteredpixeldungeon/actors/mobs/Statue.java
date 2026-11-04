@@ -57,6 +57,7 @@ public class Statue extends Mob {
 		super();
 		
 		HP = HT = 15 + Dungeon.depth * 5;
+		attackSkill = 9 + Dungeon.depth;
 		defenseSkill = 4 + Dungeon.depth;
 	}
 
@@ -96,7 +97,7 @@ public class Statue extends Mob {
 	
 	@Override
 	public int attackSkill( Char target ) {
-		return (int)((9 + Dungeon.depth) * weapon.accuracyFactor( this, target ));
+		return (int)(super.attackSkill(target) * weapon.accuracyFactor( this, target ));
 	}
 	
 	@Override

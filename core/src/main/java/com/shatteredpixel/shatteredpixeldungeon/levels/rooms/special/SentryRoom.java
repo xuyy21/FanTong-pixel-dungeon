@@ -313,7 +313,8 @@ public class SentryRoom extends SpecialRoom {
 
 		@Override
 		public int attackSkill(Char target) {
-			return 20 + Dungeon.depth * 2;
+			attackSkill = 20 + Dungeon.depth * 2;
+			return super.attackSkill(target);
 		}
 
 		@Override

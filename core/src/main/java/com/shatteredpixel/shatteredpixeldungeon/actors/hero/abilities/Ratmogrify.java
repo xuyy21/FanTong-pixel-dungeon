@@ -207,7 +207,8 @@ public class Ratmogrify extends ArmorAbility {
 			HP = original.HP;
 			HT = original.HT;
 
-			defenseSkill = original.defenseSkill;
+			attackSkill = original.baseAttackSkill(null);
+			defenseSkill = original.baseDefenseSkill(null);
 
 			EXP = original.EXP;
 			maxLvl = original.maxLvl;
@@ -265,10 +266,6 @@ public class Ratmogrify extends ArmorAbility {
 				//the specific ally buff doesn't matter here, we just want to process ally effects
 				AllyBuff.affectAndLoot(original, Dungeon.hero, ScrollOfSirensSong.Enthralled.class);
 			}
-		}
-
-		public int attackSkill(Char target) {
-			return original.attackSkill(target);
 		}
 
 		public int drRoll() {

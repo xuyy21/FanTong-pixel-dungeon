@@ -599,8 +599,9 @@ public class DriedRose extends Artifact {
 				}
 			}
 			
-			//same dodge as the hero
-			defenseSkill = (Dungeon.hero.lvl+4);
+			//same as the hero
+			attackSkill = Dungeon.hero.lvl + 9;
+			defenseSkill = Dungeon.hero.lvl + 4;
 			if (rose == null) return;
 			HT = 40 + 10*rose.level();
 		}
@@ -638,9 +639,7 @@ public class DriedRose extends Artifact {
 
 		@Override
 		public int attackSkill(Char target) {
-			
-			//same accuracy as the hero.
-			int acc = Dungeon.hero.lvl + 9;
+			int acc = super.attackSkill(target);
 			
 			if (weapon() != null){
 				acc *= weapon().accuracyFactor( this, target );

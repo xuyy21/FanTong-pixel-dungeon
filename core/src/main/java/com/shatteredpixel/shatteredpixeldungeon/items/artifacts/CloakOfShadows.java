@@ -836,6 +836,9 @@ public class CloakOfShadows extends Artifact {
 			}
 			if (isNew) HP = HT;
 			if (heal && hero!=null) Buff.affect(this, Healing.class).setHeal(4*hero.lvl, 0.25f, 0);
+
+			attackSkill = 9 + Dungeon.scalingDepth();
+			defenseSkill = 8 + Dungeon.scalingDepth() * 2;
 		}
 
 		public void updateHT(Hero hero) {
@@ -848,7 +851,7 @@ public class CloakOfShadows extends Artifact {
 			if (shared_rings_lvl()>0 && getBuffedBonus(Dungeon.hero, RingOfAccuracy.Accuracy.class)>0)
 				multiplier += 0.4f * shared_rings_lvl();
 
-			return Math.round((9 + Dungeon.scalingDepth()) * multiplier);
+			return Math.round(super.attackSkill(target) * multiplier);
 		}
 
 		@Override
@@ -874,7 +877,7 @@ public class CloakOfShadows extends Artifact {
 			if (shared_rings_lvl()>0 && buff(evasionBuff.class)!=null)
 				multiplier += 0.4f * shared_rings_lvl();
 
-			return Math.round((8 + Dungeon.scalingDepth() * 2) * multiplier);
+			return Math.round(super.defenseSkill(enemy) * multiplier);
 		}
 
 		@Override

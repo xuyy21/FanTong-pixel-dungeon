@@ -282,6 +282,8 @@ public class WandOfGnollKing extends DamageWand{
             spriteClass = MirrorGnollSprite.class;
 
             HP = HT = 1;
+            attackSkill = 9 + Dungeon.scalingDepth();
+            defenseSkill = 4 + Dungeon.scalingDepth();
 
             alignment = Alignment.ALLY;
             state = HUNTING;
@@ -324,20 +326,6 @@ public class WandOfGnollKing extends DamageWand{
         @Override
         public int damageRoll() {
             return Random.NormalIntRange(2 * level, 5 + 4 * level);
-        }
-
-        @Override
-        public int attackSkill( Char target ) {
-            return 9 + Dungeon.scalingDepth();
-        }
-
-        @Override
-        public int defenseSkill(Char enemy) {
-            if (surprisedBy(enemy) || paralysed > 0 || (alignment == Alignment.ALLY && enemy == Dungeon.hero)){
-                return 0;
-            }
-
-            return 4 + Dungeon.scalingDepth();
         }
 
         @Override

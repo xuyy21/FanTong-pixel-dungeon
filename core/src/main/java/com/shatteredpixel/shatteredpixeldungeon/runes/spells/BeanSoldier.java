@@ -94,6 +94,7 @@ public class BeanSoldier extends InventorySpell{
             immunities.add( AllyBuff.class );
 
             HP = HT = (1 + Dungeon.scalingDepth()) * 6;
+            attackSkill = 6 + Dungeon.scalingDepth();
             defenseSkill = 2 + Dungeon.scalingDepth()/2;
 
             state = WANDERING;
@@ -110,11 +111,6 @@ public class BeanSoldier extends InventorySpell{
 
             this.pos = pos;
             GameScene.add(this);
-        }
-
-        @Override
-        public int attackSkill( Char target ){
-            return 6 + Dungeon.scalingDepth();
         }
 
         @Override

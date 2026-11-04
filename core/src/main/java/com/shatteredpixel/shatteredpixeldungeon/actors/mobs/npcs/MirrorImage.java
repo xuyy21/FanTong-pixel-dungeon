@@ -120,12 +120,13 @@ public class MirrorImage extends NPC {
 	@Override
 	public int attackSkill( Char target ) {
 		//same base attack skill as hero, benefits from accuracy ring and weapon
-		int attackSkill = 9 + hero.lvl;
-		attackSkill *= RingOfAccuracy.accuracyMultiplier(hero);
+		attackSkill = 9 + hero.lvl;
+		float accuracy = super.attackSkill(target);
+		accuracy *= RingOfAccuracy.accuracyMultiplier(hero);
 		if (hero.belongings.attackingWeapon() != null){
-			attackSkill *= hero.belongings.attackingWeapon().accuracyFactor(this, target);
+			accuracy *= hero.belongings.attackingWeapon().accuracyFactor(this, target);
 		}
-		return attackSkill;
+		return Math.max(1, Math.round(accuracy));
 	}
 	
 	@Override

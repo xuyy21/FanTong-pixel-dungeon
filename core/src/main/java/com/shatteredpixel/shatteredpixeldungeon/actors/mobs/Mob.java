@@ -98,6 +98,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.shatteredpixel.shatteredpixeldungeon.runes.spells.AnatomicalView;
 import com.shatteredpixel.shatteredpixeldungeon.runes.spells.Animate_Armor;
+import com.shatteredpixel.shatteredpixeldungeon.runes.spells.GoldenPower;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
@@ -829,39 +830,26 @@ public abstract class Mob extends Char {
 		spend( attackDelay() );
 		super.onAttackComplete();
 	}
+
+	@Override
+	public int attackSkill( Char target ) {
+		float accuracy = super.attackSkill(target);
+
+		int accuracyBonus = 0;
+		if (buff(GoldenPower.GoldenPowerBuff.class)!=null) {
+			accuracyBonus += buff(GoldenPower.GoldenPowerBuff.class).attackSkillBonus();
+		}
+
+		return Math.max(1, Math.round(accuracy) + accuracyBonus);
+	}
 	
 	@Override
 	public int defenseSkill( Char enemy ) {
-		if (buff(GuidingLight.Illuminated.class) != null && Dungeon.hero.heroClass == HeroClass.CLERIC){
-			//if the attacker is the cleric, they must be using a weapon they have the str for
-			if (enemy instanceof Hero){
-				Hero h = (Hero) enemy;
-				if (!(h.belongings.attackingWeapon() instanceof Weapon)
-						|| ((Weapon) h.belongings.attackingWeapon()).STRReq() <= h.STR()){
-					return 0;
-				}
-			} else {
-				return 0;
-			}
-		}
-
-		if (buff(com.shatteredpixel.shatteredpixeldungeon.runes.spells.GuidingLight.Illuminated.class) != null){
-			//the attacker must be using a weapon they have the str for
-			if (enemy instanceof Hero){
-				Hero h = (Hero) enemy;
-				if (!(h.belongings.attackingWeapon() instanceof Weapon)
-						|| ((Weapon) h.belongings.attackingWeapon()).STRReq() <= h.STR()){
-					return 0;
-				}
-			} else {
-				return 0;
-			}
-		}
 
 		if ( !surprisedBy(enemy)
 				&& paralysed == 0
 				&& !(alignment == Alignment.ALLY && enemy == Dungeon.hero)) {
-			return baseDefenseSkill(enemy);
+			return super.defenseSkill(enemy);
 		} else {
 			return 0;
 		}

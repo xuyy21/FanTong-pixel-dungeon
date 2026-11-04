@@ -45,6 +45,7 @@ import com.watabou.utils.Random;
 public abstract class Shaman extends Mob {
 	
 	{
+		attackSkill = 18;
 		HP = HT = 35;
 		defenseSkill = 15;
 		
@@ -62,10 +63,6 @@ public abstract class Shaman extends Mob {
 		return Random.NormalIntRange( 5, 10 );
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return 18;
-	}
 	
 	@Override
 	public int drRoll() {

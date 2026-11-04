@@ -45,6 +45,7 @@ import java.util.ArrayList;
 public class Ghoul extends Mob {
 	
 	{
+		attackSkill = 24;
 		spriteClass = GhoulSprite.class;
 		
 		HP = HT = 45;
@@ -70,10 +71,6 @@ public class Ghoul extends Mob {
 		return Random.NormalIntRange( 16, 22 );
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 24;
-	}
 
 	@Override
 	public int drRoll() {

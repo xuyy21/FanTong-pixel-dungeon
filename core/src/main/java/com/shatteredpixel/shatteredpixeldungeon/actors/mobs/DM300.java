@@ -79,6 +79,7 @@ import java.util.ArrayList;
 public class DM300 extends Mob {
 
 	{
+		attackSkill = 20;
 		spriteClass = DM300Sprite.class;
 
 		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 400 : 300;
@@ -95,10 +96,6 @@ public class DM300 extends Mob {
 		return Random.NormalIntRange( 15, 25 );
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 20;
-	}
 
 	@Override
 	public int drRoll() {

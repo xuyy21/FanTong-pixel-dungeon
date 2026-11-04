@@ -70,6 +70,7 @@ public abstract class Elemental extends Mob {
 
 	{
 		HP = HT = 60;
+		attackSkill = 25;
 		defenseSkill = 20;
 		
 		EXP = 10;
@@ -96,10 +97,11 @@ public abstract class Elemental extends Mob {
 	@Override
 	public int attackSkill( Char target ) {
 		if (!summonedALly) {
-			return 25;
+			return super.attackSkill(target);
 		} else {
 			int regionScale = Math.max(2, (1 + Dungeon.scalingDepth()/5));
-			return 5 + 5*regionScale;
+			attackSkill = 5 + 5*regionScale;
+			return super.attackSkill(target);
 		}
 	}
 
@@ -266,6 +268,7 @@ public abstract class Elemental extends Mob {
 		{
 			spriteClass = ElementalSprite.NewbornFire.class;
 
+			attackSkill = 15;
 			defenseSkill = 12;
 			
 			properties.add(Property.MINIBOSS);
@@ -388,14 +391,6 @@ public abstract class Elemental extends Mob {
 			rangedCooldown = Random.NormalIntRange( 3, 5 );
 		}
 
-		@Override
-		public int attackSkill(Char target) {
-			if (!summonedALly) {
-				return 15;
-			} else {
-				return super.attackSkill(target);
-			}
-		}
 
 		@Override
 		public int damageRoll() {

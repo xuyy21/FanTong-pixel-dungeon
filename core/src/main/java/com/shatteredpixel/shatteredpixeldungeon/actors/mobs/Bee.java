@@ -75,6 +75,8 @@ public class Bee extends Mob {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		spawn( bundle.getInt( LEVEL ) );
+		if (bundle.contains(ATS)) attackSkill = bundle.getInt(ATS);
+		if (bundle.contains(DFS)) defenseSkill = bundle.getInt(DFS);
 		potPos = bundle.getInt( POTPOS );
 		potHolder = bundle.getInt( POTHOLDER );
 		if (bundle.contains(ALIGMNENT)) alignment = bundle.getEnum( ALIGMNENT, Alignment.class);
@@ -90,6 +92,7 @@ public class Bee extends Mob {
 		this.level = level;
 		
 		HT = (2 + level) * 4;
+		attackSkill = 9 + level;
 		defenseSkill = 9 + level;
 	}
 
@@ -109,10 +112,6 @@ public class Bee extends Mob {
 		return potHolder;
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return defenseSkill;
-	}
 	
 	@Override
 	public int damageRoll() {

@@ -34,6 +34,7 @@ import com.watabou.utils.Random;
 public class Slime extends Mob {
 	
 	{
+		attackSkill = 12;
 		spriteClass = SlimeSprite.class;
 		
 		HP = HT = 20;
@@ -58,10 +59,6 @@ public class Slime extends Mob {
 		return Random.NormalIntRange( 2, 5 );
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return 12;
-	}
 	
 	@Override
 	public void damage(int dmg, Object src) {

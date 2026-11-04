@@ -37,6 +37,7 @@ import com.watabou.utils.Random;
 public class FetidRat extends Rat {
 
 	{
+		attackSkill = 12;
 		spriteClass = FetidRatSprite.class;
 
 		HP = HT = 20;
@@ -51,10 +52,6 @@ public class FetidRat extends Rat {
 		properties.add(Property.DEMONIC);
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 12;
-	}
 
 	@Override
 	public int drRoll() {

@@ -36,6 +36,7 @@ import com.watabou.utils.Random;
 public class VaultShaman extends Shaman {
 
 	{
+		attackSkill = 25;
 		activateSteathGameplayBehaviour();
 		spriteClass = ShamanSprite.Vault.class;
 
@@ -47,10 +48,6 @@ public class VaultShaman extends Shaman {
 		lootChance = 1;
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 25;
-	}
 
 	@Override
 	public float lootChance() {

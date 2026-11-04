@@ -65,6 +65,7 @@ import com.watabou.utils.Random;
 public abstract class YogFist extends Mob {
 
 	{
+		attackSkill = 36;
 		HP = HT = 300;
 		defenseSkill = 20;
 
@@ -175,10 +176,6 @@ public abstract class YogFist extends Mob {
 		next();
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 36;
-	}
 
 	@Override
 	public int damageRoll() {

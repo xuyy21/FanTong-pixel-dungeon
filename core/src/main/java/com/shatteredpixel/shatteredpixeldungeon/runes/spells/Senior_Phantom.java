@@ -56,6 +56,7 @@ public class Senior_Phantom extends TargetedSpell{
 
     public static class Phantom extends NPC {
         {
+            attackSkill = 0;
             spriteClass = PhantomSprite.class;
 
             viewDistance = 6;
@@ -102,10 +103,6 @@ public class Senior_Phantom extends TargetedSpell{
             return super.act();
         }
 
-        @Override
-        public int attackSkill( Char target ) {
-            return 0;
-        }
 
         @Override
         public int damageRoll() {

@@ -13,6 +13,7 @@ import com.watabou.utils.Random;
 public class MushMen extends Mob{
 
     {
+        attackSkill = 25;
         spriteClass = MushmenSprite.class;
 
         HP = HT = 30;
@@ -32,10 +33,6 @@ public class MushMen extends Mob{
         return Random.NormalIntRange( 1, 7 );
     }
 
-    @Override
-    public int attackSkill(Char target) {
-        return 25;
-    }
 
     @Override
     public int drRoll() {

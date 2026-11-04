@@ -61,6 +61,8 @@ import java.util.ArrayList;
 public class Wandmaker extends NPC {
 
 	{
+		defenseSkill = INFINITE_EVASION;
+
 		spriteClass = WandmakerSprite.class;
 
 		properties.add(Property.IMMOVABLE);
@@ -82,7 +84,7 @@ public class Wandmaker extends NPC {
 	
 	@Override
 	public int defenseSkill( Char enemy ) {
-		return INFINITE_EVASION;
+		return baseDefenseSkill(enemy);
 	}
 
 	@Override

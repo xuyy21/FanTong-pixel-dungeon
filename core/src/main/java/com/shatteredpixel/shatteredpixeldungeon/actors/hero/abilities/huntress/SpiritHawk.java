@@ -143,6 +143,7 @@ public class SpiritHawk extends ArmorAbility {
 	public static class HawkAlly extends DirectableAlly {
 
 		{
+			attackSkill = 60;
 			spriteClass = HawkSprite.class;
 
 			HP = HT = 10;
@@ -162,10 +163,6 @@ public class SpiritHawk extends ArmorAbility {
 			immunities.add(AllyBuff.class);
 		}
 
-		@Override
-		public int attackSkill(Char target) {
-			return 60;
-		}
 
 		private int dodgesUsed = 0;
 		private float timeRemaining = 100f;

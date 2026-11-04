@@ -45,6 +45,8 @@ import com.watabou.utils.Callback;
 public class VaultTokenDoor extends NPC {
 
 	{
+		defenseSkill = INFINITE_EVASION;
+
 		spriteClass = VaultTokenDoorSprite.class;
 
 		properties.add(Property.IMMOVABLE);
@@ -118,7 +120,7 @@ public class VaultTokenDoor extends NPC {
 
 	@Override
 	public int defenseSkill( Char enemy ) {
-		return INFINITE_EVASION;
+		return baseDefenseSkill(enemy);
 	}
 
 	@Override

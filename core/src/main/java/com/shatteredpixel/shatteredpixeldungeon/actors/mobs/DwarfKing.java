@@ -80,6 +80,7 @@ import java.util.HashSet;
 public class DwarfKing extends Mob {
 
 	{
+		attackSkill = 26;
 		spriteClass = KingSprite.class;
 
 		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 450 : 300;
@@ -95,10 +96,6 @@ public class DwarfKing extends Mob {
 		return Random.NormalIntRange( 15, 25 );
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 26;
-	}
 
 	@Override
 	public int drRoll() {

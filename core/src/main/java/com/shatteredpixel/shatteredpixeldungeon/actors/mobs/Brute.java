@@ -41,6 +41,7 @@ import com.watabou.utils.Random;
 public class Brute extends Mob {
 	
 	{
+		attackSkill = 20;
 		spriteClass = BruteSprite.class;
 		
 		HP = HT = 40;
@@ -64,10 +65,6 @@ public class Brute extends Mob {
 				Random.NormalIntRange( 5, 25 );
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return 20;
-	}
 	
 	@Override
 	public int drRoll() {

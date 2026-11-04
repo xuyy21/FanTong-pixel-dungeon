@@ -40,6 +40,7 @@ import com.watabou.utils.Random;
 public class Golem extends Mob {
 	
 	{
+		attackSkill = 28;
 		spriteClass = GolemSprite.class;
 		
 		HP = HT = 120;
@@ -63,10 +64,6 @@ public class Golem extends Mob {
 		return Random.NormalIntRange( 25, 30 );
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return 28;
-	}
 	
 	@Override
 	public int drRoll() {

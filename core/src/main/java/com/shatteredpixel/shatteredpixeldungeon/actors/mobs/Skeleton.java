@@ -49,6 +49,7 @@ import com.watabou.utils.Random;
 public class Skeleton extends Mob {
 	
 	{
+		attackSkill = 12;
 		spriteClass = SkeletonSprite.class;
 		
 		HP = HT = 25;
@@ -162,10 +163,6 @@ public class Skeleton extends Mob {
 		return super.createLoot();
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 12;
-	}
 	
 	@Override
 	public int drRoll() {

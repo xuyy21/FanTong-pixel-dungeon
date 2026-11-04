@@ -42,6 +42,7 @@ import com.watabou.utils.Reflection;
 public class Scorpio extends Mob {
 	
 	{
+		attackSkill = 36;
 		spriteClass = ScorpioSprite.class;
 		
 		HP = HT = 110;
@@ -69,10 +70,6 @@ public class Scorpio extends Mob {
 		return Random.NormalIntRange( 30, 40 );
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return 36;
-	}
 	
 	@Override
 	public int drRoll() {

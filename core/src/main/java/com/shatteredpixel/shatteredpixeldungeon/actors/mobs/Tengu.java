@@ -90,6 +90,7 @@ public class Tengu extends Mob {
 		
 		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 250 : 200;
 		EXP = 20;
+		attackSkill = 20;
 		defenseSkill = 15;
 		
 		HUNTING = new Hunting();
@@ -107,9 +108,9 @@ public class Tengu extends Mob {
 	@Override
 	public int attackSkill( Char target ) {
 		if (Dungeon.level.adjacent(pos, target.pos)){
-			return 10;
+			return super.attackSkill(target) / 2;
 		} else {
-			return 20;
+			return super.attackSkill(target);
 		}
 	}
 	

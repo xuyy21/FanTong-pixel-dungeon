@@ -21,6 +21,10 @@ import com.watabou.utils.Random;
 
 public class Treants extends Mob{
 
+    {
+        attackSkill = 20;
+    }
+
     private int chainsUsed = 0;
 
     {
@@ -116,10 +120,6 @@ public class Treants extends Mob{
         }
     }
 
-    @Override
-    public int attackSkill( Char target ) {
-        return 20;
-    }
 
     @Override
     public int drRoll() {

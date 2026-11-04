@@ -55,6 +55,8 @@ import java.util.Collection;
 public class Imp extends NPC {
 
 	{
+		defenseSkill = INFINITE_EVASION;
+
 		spriteClass = ImpSprite.class;
 
 		properties.add(Property.IMMOVABLE);
@@ -98,7 +100,7 @@ public class Imp extends NPC {
 	
 	@Override
 	public int defenseSkill( Char enemy ) {
-		return INFINITE_EVASION;
+		return baseDefenseSkill(enemy);
 	}
 
 	@Override

@@ -43,6 +43,7 @@ import com.watabou.utils.Random;
 public class GnollTrickster extends Gnoll {
 
 	{
+		attackSkill = 16;
 		spriteClass = GnollTricksterSprite.class;
 
 		HP = HT = 20;
@@ -62,10 +63,6 @@ public class GnollTrickster extends Gnoll {
 
 	private int combo = 0;
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 16;
-	}
 
 	@Override
 	protected boolean canAttack( Char enemy ) {

@@ -47,6 +47,7 @@ import com.watabou.utils.Random;
 public class RipperDemon extends Mob {
 
 	{
+		attackSkill = 30;
 		spriteClass = RipperSprite.class;
 
 		HP = HT = 60;
@@ -77,10 +78,6 @@ public class RipperDemon extends Mob {
 		return Random.NormalIntRange( 15, 25 );
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 30;
-	}
 
 	@Override
 	public float attackDelay() {

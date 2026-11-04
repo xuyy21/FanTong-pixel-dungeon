@@ -67,6 +67,7 @@ import java.util.HashSet;
 public class YogDzewa extends Mob {
 
 	{
+		attackSkill = INFINITE_ACCURACY;
 		spriteClass = YogSprite.class;
 
 		HP = HT = 1000;
@@ -152,10 +153,6 @@ public class YogDzewa extends Mob {
 
 	private ArrayList<Integer> targetedCells = new ArrayList<>();
 
-	@Override
-	public int attackSkill(Char target) {
-		return INFINITE_ACCURACY;
-	}
 
 	@Override
 	protected boolean act() {
@@ -640,6 +637,7 @@ public class YogDzewa extends Mob {
 	public static class Larva extends Mob {
 
 		{
+			attackSkill = 30;
 			spriteClass = LarvaSprite.class;
 
 			HP = HT = 20;
@@ -653,10 +651,6 @@ public class YogDzewa extends Mob {
 			properties.add(Property.BOSS_MINION);
 		}
 
-		@Override
-		public int attackSkill( Char target ) {
-			return 30;
-		}
 
 		@Override
 		public int damageRoll() {

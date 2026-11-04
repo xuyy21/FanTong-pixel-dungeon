@@ -50,6 +50,8 @@ import com.watabou.utils.Random;
 public class VaultMirror extends NPC {
 
 	{
+		defenseSkill = INFINITE_EVASION;
+
 		spriteClass = VaultMirrorSprite.class;
 
 		properties.add(Property.IMMOVABLE);
@@ -159,7 +161,7 @@ public class VaultMirror extends NPC {
 
 	@Override
 	public int defenseSkill( Char enemy ) {
-		return INFINITE_EVASION;
+		return baseDefenseSkill(enemy);
 	}
 
 	@Override

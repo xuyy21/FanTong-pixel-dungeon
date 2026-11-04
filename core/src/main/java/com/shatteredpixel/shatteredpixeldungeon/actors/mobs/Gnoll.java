@@ -30,6 +30,7 @@ import com.watabou.utils.Random;
 public class Gnoll extends Mob {
 	
 	{
+		attackSkill = 10;
 		spriteClass = GnollSprite.class;
 		
 		HP = HT = 12;
@@ -49,10 +50,6 @@ public class Gnoll extends Mob {
 		return Random.NormalIntRange( 1, 6 );
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return 10;
-	}
 	
 	@Override
 	public int drRoll() {

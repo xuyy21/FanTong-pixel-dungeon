@@ -49,6 +49,7 @@ import java.util.ArrayList;
 
 public class PrisonWarden extends Mob{
     {
+        attackSkill = 20;
         spriteClass = PrisonWardenSprite.class;
 
         HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 250 : 200;
@@ -70,10 +71,6 @@ public class PrisonWarden extends Mob{
         }
     }
 
-    @Override
-    public int attackSkill( Char target ) {
-        return 20;
-    }
 
     @Override
     public int drRoll() {

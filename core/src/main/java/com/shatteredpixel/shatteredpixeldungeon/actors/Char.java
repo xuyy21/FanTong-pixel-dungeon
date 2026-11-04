@@ -189,6 +189,9 @@ public abstract class Char extends Actor {
 	public int HT;
 	public int HP;
 	
+	public int attackSkill = 0;
+	public int defenseSkill = 0;
+
 	protected float baseSpeed	= 1;
 	protected PathFinder.Path path;
 
@@ -356,6 +359,8 @@ public abstract class Char extends Actor {
 	protected static final String TAG_HT    = "HT";
 	protected static final String TAG_SHLD  = "SHLD";
 	protected static final String BUFFS	    = "buffs";
+	protected static final String ATS = "attackskill";
+	protected static final String DFS = "defensekill";
 	
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -367,6 +372,8 @@ public abstract class Char extends Actor {
 		bundle.put( TAG_HP, HP );
 		bundle.put( TAG_HT, HT );
 		bundle.put( BUFFS, buffs );
+		bundle.put( ATS, attackSkill );
+		bundle.put( DFS, defenseSkill );
 	}
 	
 	@Override
@@ -378,6 +385,17 @@ public abstract class Char extends Actor {
 		previousPos = bundle.getInt( PREV_POS );
 		HP = bundle.getInt( TAG_HP );
 		HT = bundle.getInt( TAG_HT );
+		// Keep subclass defaults for old mob saves; heroes used separate legacy keys.
+		if (bundle.contains(ATS)) {
+			attackSkill = bundle.getInt(ATS);
+		} else if (bundle.contains("attackSkill")) {
+			attackSkill = bundle.getInt("attackSkill");
+		}
+		if (bundle.contains(DFS)) {
+			defenseSkill = bundle.getInt(DFS);
+		} else if (bundle.contains("defenseSkill")) {
+			defenseSkill = bundle.getInt("defenseSkill");
+		}
 		
 		for (Bundlable b : bundle.getCollection( BUFFS )) {
 			if (b != null) {
@@ -760,12 +778,20 @@ public abstract class Char extends Actor {
 
 	private static int hitMissIcon = -1;
 
+	public int baseAttackSkill( Char target ) {
+		return attackSkill;
+	}
+
 	public int attackSkill( Char target ) {
-		return 0;
+		return baseAttackSkill(target);
+	}
+
+	public int baseDefenseSkill( Char enemy ) {
+		return defenseSkill;
 	}
 	
 	public int defenseSkill( Char enemy ) {
-		return 0;
+		return baseDefenseSkill(enemy);
 	}
 	
 	public String defenseVerb() {

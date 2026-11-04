@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.DM200Sprite;
 public class VaultDM200 extends DM200 {
 
 	{
+		attackSkill = 28;
 		activateSteathGameplayBehaviour();
 		spriteClass = DM200Sprite.Vault.class;
 
@@ -41,10 +42,6 @@ public class VaultDM200 extends DM200 {
 		lootChance = 1;
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 28;
-	}
 
 	@Override
 	public float lootChance() {

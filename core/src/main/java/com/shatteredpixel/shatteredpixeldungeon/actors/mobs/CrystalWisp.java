@@ -37,6 +37,7 @@ import com.watabou.utils.Random;
 public class CrystalWisp extends Mob{
 
 	{
+		attackSkill = 18;
 		spriteClass = CrystalWispSprite.class;
 
 		HP = HT = 30;
@@ -78,10 +79,6 @@ public class CrystalWisp extends Mob{
 		return Random.NormalIntRange( 5, 10 );
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 18;
-	}
 
 	@Override
 	public int drRoll() {

@@ -37,6 +37,7 @@ import com.watabou.utils.Random;
 public class RotHeart extends Mob {
 
 	{
+		attackSkill = 0;
 		spriteClass = RotHeartSprite.class;
 
 		HP = HT = 80;
@@ -124,10 +125,6 @@ public class RotHeart extends Mob {
 		return 0;
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 0;
-	}
 
 	@Override
 	public int drRoll() {

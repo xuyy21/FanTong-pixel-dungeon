@@ -53,6 +53,7 @@ public class Goo extends Mob {
 	{
 		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 120 : 100;
 		EXP = 10;
+		attackSkill = 10;
 		defenseSkill = 8;
 		spriteClass = GooSprite.class;
 
@@ -82,8 +83,8 @@ public class Goo extends Mob {
 
 	@Override
 	public int attackSkill( Char target ) {
-		int attack = 10;
-		if (HP*2 <= HT) attack = 15;
+		int attack = super.attackSkill(target);
+		if (HP*2 <= HT) attack = attack * 3 / 2;
 		if (pumpedUp > 0) attack *= 2;
 		return attack;
 	}

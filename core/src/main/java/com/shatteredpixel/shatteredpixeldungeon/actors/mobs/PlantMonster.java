@@ -34,6 +34,7 @@ import com.watabou.utils.Random;
 public abstract class PlantMonster extends Mob{
 
     {
+        attackSkill = 7 + Dungeon.depth;
         EXP = 0;
         maxLvl = 30;
         lootChance = 1f;
@@ -46,10 +47,6 @@ public abstract class PlantMonster extends Mob{
         return Random.NormalIntRange( 1, 1+Dungeon.depth );
     }
 
-    @Override
-    public int attackSkill( Char target ) {
-        return 7 + Dungeon.depth;
-    }
 
     public static Class<? extends PlantMonster> random() {
         switch (Random.Int(5)){
@@ -133,6 +130,7 @@ public abstract class PlantMonster extends Mob{
 
     public static class Icecap extends PlantMonster {
         {
+            attackSkill = 0;
             spriteClass = PlantMonsterSprite.Icecap.class;
 
             properties.add( Property.ICY );
@@ -152,10 +150,6 @@ public abstract class PlantMonster extends Mob{
             return 0;
         }
 
-        @Override
-        public int attackSkill( Char target ) {
-            return 0;
-        }
 
         @Override
         protected boolean canAttack( Char enemy ){

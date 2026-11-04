@@ -32,6 +32,7 @@ import com.watabou.utils.Random;
 public class VaultRat extends Rat {
 
 	{
+		attackSkill = 24;
 		activateSteathGameplayBehaviour();
 
 		defenseSkill = 18;
@@ -42,10 +43,6 @@ public class VaultRat extends Rat {
 		lootChance = 1;
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 24;
-	}
 
 	@Override
 	public String description() {

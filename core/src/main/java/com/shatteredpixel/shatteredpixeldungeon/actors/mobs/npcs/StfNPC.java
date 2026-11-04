@@ -24,6 +24,10 @@ import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
 
 public class StfNPC extends NPC{
+    {
+        defenseSkill = INFINITE_EVASION;
+    }
+
     public static StfNPC INSTANCE = new StfNPC();
 
     {
@@ -34,7 +38,7 @@ public class StfNPC extends NPC{
 
     @Override
     public int defenseSkill( Char enemy ) {
-        return INFINITE_EVASION;
+        return baseDefenseSkill(enemy);
     }
 
     @Override

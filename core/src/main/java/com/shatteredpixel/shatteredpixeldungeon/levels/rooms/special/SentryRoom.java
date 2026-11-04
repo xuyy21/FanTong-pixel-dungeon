@@ -224,6 +224,8 @@ public class SentryRoom extends SpecialRoom {
 	public static class Sentry extends NPC {
 
 		{
+			defenseSkill = INFINITE_EVASION;
+
 			spriteClass = SentrySprite.Red.class;
 
 			properties.add(Property.IMMOVABLE);
@@ -316,7 +318,7 @@ public class SentryRoom extends SpecialRoom {
 
 		@Override
 		public int defenseSkill( Char enemy ) {
-			return INFINITE_EVASION;
+			return baseDefenseSkill(enemy);
 		}
 
 		@Override

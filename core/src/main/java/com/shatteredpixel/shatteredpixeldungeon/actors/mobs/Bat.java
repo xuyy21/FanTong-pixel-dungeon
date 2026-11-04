@@ -34,6 +34,7 @@ import com.watabou.utils.Random;
 public class Bat extends Mob {
 
 	{
+		attackSkill = 16;
 		spriteClass = BatSprite.class;
 		
 		HP = HT = 30;
@@ -56,10 +57,6 @@ public class Bat extends Mob {
 		return Random.NormalIntRange( 5, 18 );
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return 16;
-	}
 	
 	@Override
 	public int drRoll() {

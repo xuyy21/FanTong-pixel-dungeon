@@ -86,6 +86,7 @@ public class HeavenEye extends TargetedSpell{
 
     public static class Eye extends Mob{
         {
+            attackSkill = 0;
             spriteClass = HeavenEyeSprite.class;
 
             HP = HT = 50 + 10*Dungeon.scalingDepth();
@@ -133,10 +134,6 @@ public class HeavenEye extends TargetedSpell{
             Dungeon.hero.spendAndNext(delay);
         }
 
-        @Override
-        public int attackSkill( Char target ) {
-            return 0;
-        }
 
         @Override
         public int damageRoll() {

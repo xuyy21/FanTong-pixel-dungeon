@@ -66,6 +66,7 @@ import java.util.ArrayList;
 public class GnollGeomancer extends Mob {
 
 	{
+		attackSkill = 20;
 		HP = HT = 150;
 		spriteClass = GnollGeomancerSprite.class;
 
@@ -152,10 +153,6 @@ public class GnollGeomancer extends Mob {
 		return Random.NormalIntRange( 3, 6 );
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 20;
-	}
 
 	@Override
 	public int drRoll() {

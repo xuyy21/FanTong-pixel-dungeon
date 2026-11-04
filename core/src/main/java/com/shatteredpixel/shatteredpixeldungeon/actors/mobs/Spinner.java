@@ -44,6 +44,7 @@ import com.watabou.utils.Random;
 public class Spinner extends Mob {
 
 	{
+		attackSkill = 22;
 		spriteClass = SpinnerSprite.class;
 
 		HP = HT = 50;
@@ -71,10 +72,6 @@ public class Spinner extends Mob {
 		return Random.NormalIntRange(10, 20);
 	}
 
-	@Override
-	public int attackSkill(Char target) {
-		return 22;
-	}
 
 	@Override
 	public int drRoll() {

@@ -53,6 +53,8 @@ import java.util.Collection;
 public class Blacksmith extends NPC {
 	
 	{
+		defenseSkill = INFINITE_EVASION;
+
 		spriteClass = BlacksmithSprite.class;
 
 		properties.add(Property.IMMOVABLE);
@@ -179,7 +181,7 @@ public class Blacksmith extends NPC {
 
 	@Override
 	public int defenseSkill( Char enemy ) {
-		return INFINITE_EVASION;
+		return baseDefenseSkill(enemy);
 	}
 	
 	@Override

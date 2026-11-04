@@ -40,6 +40,10 @@ import java.util.ArrayList;
 
 public class GnollExile extends Gnoll {
 
+	{
+		attackSkill = 15;
+	}
+
 	//has 2x HP, +50% other stats, and +1 reach vs. a regular gnoll scout
 	//in exchange, they do not aggro automatically, and drop extra loot
 
@@ -61,10 +65,6 @@ public class GnollExile extends Gnoll {
 		return Random.NormalIntRange( 1, 10 );
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 15;
-	}
 
 	@Override
 	public int drRoll() {

@@ -37,6 +37,7 @@ import com.watabou.utils.Random;
 public class GnollSapper extends Mob {
 
 	{
+		attackSkill = 18;
 		//always acts after guards, makes it easier to kite them into attacks
 		actPriority = Actor.MOB_PRIO-1;
 
@@ -100,10 +101,6 @@ public class GnollSapper extends Mob {
 		return Random.NormalIntRange( 1, 6 );
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 18;
-	}
 
 	@Override
 	public void damage(int dmg, Object src) {

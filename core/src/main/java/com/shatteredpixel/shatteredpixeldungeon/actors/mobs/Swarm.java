@@ -41,6 +41,7 @@ import java.util.ArrayList;
 public class Swarm extends Mob {
 
 	{
+		attackSkill = 10;
 		spriteClass = SwarmSprite.class;
 		
 		HP = HT = 50;
@@ -126,10 +127,6 @@ public class Swarm extends Mob {
 		return super.defenseProc(enemy, damage);
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return 10;
-	}
 	
 	private Swarm split() {
 		Swarm clone = new Swarm();

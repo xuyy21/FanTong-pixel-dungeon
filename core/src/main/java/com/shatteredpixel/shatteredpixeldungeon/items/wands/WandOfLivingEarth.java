@@ -365,6 +365,7 @@ public class WandOfLivingEarth extends DamageWand {
 	public static class EarthGuardian extends NPC {
 
 		{
+			attackSkill = 5;
 			spriteClass = EarthGuardianSprite.class;
 
 			alignment = Alignment.ALLY;
@@ -394,13 +395,9 @@ public class WandOfLivingEarth extends DamageWand {
 			HP = Math.min(HT, HP + healthToAdd);
 			//half of hero's evasion
 			defenseSkill = (hero.lvl + 4)/2;
+			attackSkill = 2*defenseSkill + 5;
 		}
 
-		@Override
-		public int attackSkill(Char target) {
-			//same as the hero
-			return 2*defenseSkill + 5;
-		}
 
 		@Override
 		public int attackProc(Char enemy, int damage) {
@@ -449,14 +446,15 @@ public class WandOfLivingEarth extends DamageWand {
 		@Override
 		public void storeInBundle(Bundle bundle) {
 			super.storeInBundle(bundle);
-			bundle.put(DEFENSE, defenseSkill);
+
 			bundle.put(WAND_LEVEL, wandLevel);
 		}
 
 		@Override
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);
-			defenseSkill = bundle.getInt(DEFENSE);
+			if (!bundle.contains(DFS)) defenseSkill = bundle.getInt(DEFENSE);
+			if (!bundle.contains(ATS)) attackSkill = 2*defenseSkill + 5;
 			wandLevel = bundle.getInt(WAND_LEVEL);
 		}
 

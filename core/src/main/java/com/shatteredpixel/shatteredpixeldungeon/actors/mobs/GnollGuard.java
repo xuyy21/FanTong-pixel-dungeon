@@ -35,6 +35,7 @@ import com.watabou.utils.Random;
 public class GnollGuard extends Mob {
 
 	{
+		attackSkill = 20;
 		spriteClass = GnollGuardSprite.class;
 
 		HP = HT = 35;
@@ -109,10 +110,6 @@ public class GnollGuard extends Mob {
 		return dmg;
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 20;
-	}
 
 	@Override
 	public int drRoll() {

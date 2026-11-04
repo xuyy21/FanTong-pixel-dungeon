@@ -50,6 +50,7 @@ import com.watabou.utils.Random;
 public class Eye extends Mob {
 	
 	{
+		attackSkill = 30;
 		spriteClass = EyeSprite.class;
 		
 		HP = HT = 100;
@@ -76,10 +77,6 @@ public class Eye extends Mob {
 		return Random.NormalIntRange(20, 30);
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 30;
-	}
 	
 	@Override
 	public int drRoll() {

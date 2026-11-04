@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.SkeletonSprite;
 public class VaultSkeleton extends Skeleton {
 
 	{
+		attackSkill = 24;
 		activateSteathGameplayBehaviour();
 		spriteClass = SkeletonSprite.Vault.class;
 
@@ -41,10 +42,6 @@ public class VaultSkeleton extends Skeleton {
 		lootChance = 1;
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 24;
-	}
 
 	@Override
 	public float lootChance() {

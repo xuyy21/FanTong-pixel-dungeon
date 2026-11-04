@@ -106,6 +106,7 @@ public class Animate_Armor extends InventorySpell{
             immunities.add( Burning.class );
             immunities.add( AllyBuff.class );
 
+            attackSkill = 16;
             defenseSkill = 0;
 
             state = WANDERING;
@@ -131,6 +132,7 @@ public class Animate_Armor extends InventorySpell{
         public void restoreFromBundle( Bundle bundle ) {
             super.restoreFromBundle( bundle );
             spawn( bundle.getInt( ORIGINPOS ), bundle.getInt( LEVEL ), (Armor) bundle.get( ARMOR ) );
+            if (bundle.contains(ATS)) attackSkill = bundle.getInt(ATS);
 //            originPos = bundle.getInt( ORIGINPOS );
         }
 
@@ -147,6 +149,7 @@ public class Animate_Armor extends InventorySpell{
         public void spawn( int pos, int level, Armor armor ) {
             this.originPos = pos;
             this.level = level;
+            attackSkill = 18 + 2*this.level;
             this.armor = armor;
 
             HT = 20 + 3*this.level + 10*this.armor.tier + 10*this.armor.level();
@@ -212,10 +215,6 @@ public class Animate_Armor extends InventorySpell{
             return super.getCloser( target );
         }
 
-        @Override
-        public int attackSkill( Char target ){
-            return 18 + 2*this.level;
-        }
 
         @Override
         public int damageRoll() {

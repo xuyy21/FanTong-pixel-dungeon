@@ -147,6 +147,7 @@ public class ShadowClone extends ArmorAbility {
 			spriteClass = ShadowSprite.class;
 
 			HP = HT = 80;
+			attackSkill = 5;
 
 			immunities.add(AllyBuff.class);
 
@@ -165,6 +166,7 @@ public class ShadowClone extends ArmorAbility {
 				HT += hpBonus;
 				HP += hpBonus;
 			}
+			attackSkill = heroLevel + 9; //equal to base hero attack skill
 			defenseSkill = heroLevel + 4; //equal to base hero defense skill
 		}
 
@@ -197,10 +199,6 @@ public class ShadowClone extends ArmorAbility {
 			super.targetChar(ch);
 		}
 
-		@Override
-		public int attackSkill(Char target) {
-			return defenseSkill+5; //equal to base hero attack skill
-		}
 
 		@Override
 		public int damageRoll() {
@@ -330,15 +328,10 @@ public class ShadowClone extends ArmorAbility {
 		private static final String DEF_SKILL = "def_skill";
 
 		@Override
-		public void storeInBundle(Bundle bundle) {
-			super.storeInBundle(bundle);
-			bundle.put(DEF_SKILL, defenseSkill);
-		}
-
-		@Override
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);
-			defenseSkill = bundle.getInt(DEF_SKILL);
+			if (!bundle.contains(DFS)) defenseSkill = bundle.getInt(DEF_SKILL);
+			if (!bundle.contains(ATS)) attackSkill = defenseSkill + 5;
 		}
 	}
 

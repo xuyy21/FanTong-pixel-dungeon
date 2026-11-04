@@ -31,6 +31,7 @@ import java.util.Collection;
 public class Chomper extends Mob{
 
     {
+        attackSkill = 40;
         spriteClass = ChomperSprite.class;
 
         HP = HT = 100;
@@ -162,10 +163,6 @@ public class Chomper extends Mob{
         return false;
     }
 
-    @Override
-    public int attackSkill( Char target ) {
-        return 40;
-    }
 
     @Override
     public int drRoll() {

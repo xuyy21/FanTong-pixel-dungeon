@@ -36,6 +36,10 @@ import com.watabou.utils.Reflection;
 import java.util.ArrayList;
 
 public class VendingMachine extends NPC{
+    {
+        defenseSkill = INFINITE_EVASION;
+    }
+
 
     public ArrayList<Class<? extends Item>> T1_GOODS = new ArrayList<>();
     public ArrayList<Class<? extends Item>> T2_GOODS = new ArrayList<>();
@@ -53,7 +57,7 @@ public class VendingMachine extends NPC{
 
     @Override
     public int defenseSkill( Char enemy ) {
-        return INFINITE_EVASION;
+        return baseDefenseSkill(enemy);
     }
 
     @Override

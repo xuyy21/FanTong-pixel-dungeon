@@ -38,6 +38,10 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
 public class Thief extends Mob {
+
+	{
+		attackSkill = 12;
+	}
 	
 	public Item item;
 	
@@ -120,10 +124,6 @@ public class Thief extends Mob {
 		return super.createLoot();
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 12;
-	}
 
 	@Override
 	public int drRoll() {

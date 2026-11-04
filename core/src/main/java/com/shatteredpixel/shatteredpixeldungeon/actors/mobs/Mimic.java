@@ -252,7 +252,7 @@ public class Mimic extends Mob {
 		if (target != null && alignment == Alignment.NEUTRAL && target.invisible <= 0){
 			return INFINITE_ACCURACY;
 		} else {
-			return 6 + level;
+			return super.attackSkill(target);
 		}
 	}
 
@@ -263,6 +263,7 @@ public class Mimic extends Mob {
 	
 	public void adjustStats( int level ) {
 		HP = HT = (1 + level) * 6;
+		attackSkill = 6 + level;
 		defenseSkill = 2 + level/2;
 		
 		enemySeen = true;

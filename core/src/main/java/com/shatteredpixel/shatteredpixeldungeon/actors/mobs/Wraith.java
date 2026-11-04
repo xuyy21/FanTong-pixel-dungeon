@@ -47,6 +47,7 @@ public class Wraith extends Mob {
 		spriteClass = WraithSprite.class;
 		
 		HP = HT = 1;
+		attackSkill = 10;
 		EXP = 0;
 
 		maxLvl = -2;
@@ -70,6 +71,8 @@ public class Wraith extends Mob {
 		super.restoreFromBundle( bundle );
 		level = bundle.getInt( LEVEL );
 		adjustStats( level );
+		if (bundle.contains(ATS)) attackSkill = bundle.getInt(ATS);
+		if (bundle.contains(DFS)) defenseSkill = bundle.getInt(DFS);
 	}
 	
 	@Override
@@ -77,14 +80,11 @@ public class Wraith extends Mob {
 		return Random.NormalIntRange( 1 + level/2, 2 + level );
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return 10 + level;
-	}
 	
 	public void adjustStats( int level ) {
 		this.level = level;
-		defenseSkill = attackSkill( null ) * 5;
+		attackSkill = 10 + level;
+		defenseSkill = attackSkill * 5;
 		enemySeen = true;
 	}
 

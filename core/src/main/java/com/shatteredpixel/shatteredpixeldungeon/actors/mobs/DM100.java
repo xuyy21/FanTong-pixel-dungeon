@@ -39,9 +39,11 @@ import com.watabou.utils.Random;
 
 public class DM100 extends Mob{
 
+
 	private static final float TIME_TO_ZAP	= 1f;
 	
 	{
+		attackSkill = 11;
 		spriteClass = DM100Sprite.class;
 		
 		HP = HT = 20;
@@ -62,10 +64,6 @@ public class DM100 extends Mob{
 		return Random.NormalIntRange( 2, 8 );
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return 11;
-	}
 	
 	@Override
 	public int drRoll() {

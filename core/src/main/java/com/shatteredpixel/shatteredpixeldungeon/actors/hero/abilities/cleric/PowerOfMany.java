@@ -258,6 +258,7 @@ public class PowerOfMany extends ArmorAbility {
 			spriteClass = LightAllySprite.class;
 
 			HP = HT = 80;
+			attackSkill = 5;
 
 			immunities.add(AllyBuff.class);
 
@@ -273,6 +274,7 @@ public class PowerOfMany extends ArmorAbility {
 
 		public LightAlly(int heroLevel ){
 			this();
+			attackSkill = heroLevel + 9; //equal to base hero attack skill
 			defenseSkill = heroLevel + 4; //equal to base hero defense skill
 		}
 
@@ -309,10 +311,6 @@ public class PowerOfMany extends ArmorAbility {
 			super.targetChar(ch);
 		}
 
-		@Override
-		public int attackSkill(Char target) {
-			return defenseSkill+5; //equal to base hero attack skill
-		}
 
 		@Override
 		public int damageRoll() {
@@ -352,14 +350,14 @@ public class PowerOfMany extends ArmorAbility {
 		public void storeInBundle(Bundle bundle) {
 			super.storeInBundle(bundle);
 			bundle.put(HERO_CLS, cls);
-			bundle.put(DEF_SKILL, defenseSkill);
 		}
 
 		@Override
 		public void restoreFromBundle(Bundle bundle) {
 			super.restoreFromBundle(bundle);
 			cls = bundle.getEnum(HERO_CLS, HeroClass.class);
-			defenseSkill = bundle.getInt(DEF_SKILL);
+			if (!bundle.contains(DFS)) defenseSkill = bundle.getInt(DEF_SKILL);
+			if (!bundle.contains(ATS)) attackSkill = defenseSkill + 5;
 		}
 	}
 

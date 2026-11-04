@@ -31,6 +31,7 @@ public class ArmedSkeleton extends Mob {
         spriteClass = ArmedSkeletonSprite.class;
 
         HP = HT = 100;
+        attackSkill = 40;
         defenseSkill = 35;
         viewDistance = Light.DISTANCE;
 
@@ -104,9 +105,9 @@ public class ArmedSkeleton extends Mob {
     @Override
     public int attackSkill( Char target ) {
         if (weapon == null){
-            return 40;
+            return super.attackSkill(target);
         }
-        else return (int)(40 * weapon.accuracyFactor( this, target ));
+        else return (int)(super.attackSkill(target) * weapon.accuracyFactor( this, target ));
     }
 
     @Override

@@ -52,6 +52,10 @@ import java.util.ArrayList;
 
 public class Succubus extends Mob {
 
+	{
+		attackSkill = 40;
+	}
+
 	private int blinkCooldown = 0;
 	
 	{
@@ -163,10 +167,6 @@ public class Succubus extends Mob {
 		return true;
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return 40;
-	}
 	
 	@Override
 	public int drRoll() {

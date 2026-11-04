@@ -215,6 +215,9 @@ public class Hero extends Char {
 		actPriority = HERO_PRIO;
 		
 		alignment = Alignment.ALLY;
+
+		attackSkill = 10;
+		defenseSkill = 5;
 	}
 	
 	public static final int MAX_LEVEL = 30;
@@ -230,9 +233,6 @@ public class Hero extends Char {
 	public ArmorAbility armorAbility = null;
 	public ArrayList<LinkedHashMap<Talent, Integer>> talents = new ArrayList<>();
 	public LinkedHashMap<Talent, Talent> metamorphedTalents = new LinkedHashMap<>();
-	
-	private int attackSkill = 10;
-	private int defenseSkill = 5;
 
 	public boolean ready = false;
 	public boolean damageInterrupt = true;
@@ -328,8 +328,6 @@ public class Hero extends Char {
 	private static final String SUBCLASS    = "subClass";
 	private static final String ABILITY     = "armorAbility";
 
-	private static final String ATTACK		= "attackSkill";
-	private static final String DEFENSE		= "defenseSkill";
 	private static final String STRENGTH	= "STR";
 	private static final String LEVEL		= "lvl";
 	private static final String EXPERIENCE	= "exp";
@@ -344,9 +342,6 @@ public class Hero extends Char {
 		bundle.put( SUBCLASS, subClass );
 		bundle.put( ABILITY, armorAbility );
 		Talent.storeTalentsInBundle( bundle, this );
-		
-		bundle.put( ATTACK, attackSkill );
-		bundle.put( DEFENSE, defenseSkill );
 		
 		bundle.put( STRENGTH, STR );
 		
@@ -372,9 +367,6 @@ public class Hero extends Char {
 		subClass = bundle.getEnum( SUBCLASS, HeroSubClass.class );
 		armorAbility = (ArmorAbility)bundle.get( ABILITY );
 		Talent.restoreTalentsFromBundle( bundle, this );
-		
-		attackSkill = bundle.getInt( ATTACK );
-		defenseSkill = bundle.getInt( DEFENSE );
 		
 		STR = bundle.getInt( STRENGTH );
 
@@ -599,9 +591,9 @@ public class Hero extends Char {
 		}
 		
 		if (!RingOfForce.fightingUnarmed(this)) {
-			return Math.max(1, Math.round(attackSkill * accuracy * wep.accuracyFactor( this, target )) + accuracyBonus);
+			return Math.max(1, Math.round(baseAttackSkill(target) * accuracy * wep.accuracyFactor( this, target )) + accuracyBonus);
 		} else {
-			return Math.max(1, Math.round(attackSkill * accuracy) + accuracyBonus);
+			return Math.max(1, Math.round(baseAttackSkill(target) * accuracy) + accuracyBonus);
 		}
 	}
 	
@@ -619,7 +611,7 @@ public class Hero extends Char {
 			return INFINITE_EVASION;
 		}
 		
-		float evasion = defenseSkill;
+		float evasion = baseDefenseSkill(enemy);
 		
 		evasion *= RingOfEvasion.evasionMultiplier( this );
 

@@ -34,6 +34,7 @@ import com.watabou.utils.Random;
 public class Snake extends Mob {
 	
 	{
+		attackSkill = 10;
 		spriteClass = SnakeSprite.class;
 		
 		HP = HT = 4;
@@ -53,10 +54,6 @@ public class Snake extends Mob {
 		return Random.NormalIntRange( 1, 4 );
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return 10;
-	}
 
 	private static int dodges = 0;
 

@@ -56,6 +56,7 @@ public class Junior_Phantom extends TargetedSpell{
 
     public static class Phantom extends NPC {
         {
+            attackSkill = 0;
             spriteClass = PhantomSprite.class;
 
             HP = HT = 1;
@@ -99,10 +100,6 @@ public class Junior_Phantom extends TargetedSpell{
             return super.act();
         }
 
-        @Override
-        public int attackSkill( Char target ) {
-            return 0;
-        }
 
         @Override
         public int damageRoll() {

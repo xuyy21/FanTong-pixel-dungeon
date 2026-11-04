@@ -37,6 +37,7 @@ import com.watabou.utils.Random;
 public class RotLasher extends Mob {
 
 	{
+		attackSkill = 25;
 		spriteClass = RotLasherSprite.class;
 
 		HP = HT = 80;
@@ -109,10 +110,6 @@ public class RotLasher extends Mob {
 		return Random.NormalIntRange(10, 20);
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 25;
-	}
 
 	@Override
 	public int drRoll() {

@@ -136,8 +136,6 @@ public abstract class Mob extends Char {
 	
 	protected int target = -1;
 	
-	public int defenseSkill = 0;
-	
 	public int EXP = 1;
 	public int maxLvl = Hero.MAX_LEVEL-1;
 	
@@ -863,7 +861,7 @@ public abstract class Mob extends Char {
 		if ( !surprisedBy(enemy)
 				&& paralysed == 0
 				&& !(alignment == Alignment.ALLY && enemy == Dungeon.hero)) {
-			return this.defenseSkill;
+			return baseDefenseSkill(enemy);
 		} else {
 			return 0;
 		}

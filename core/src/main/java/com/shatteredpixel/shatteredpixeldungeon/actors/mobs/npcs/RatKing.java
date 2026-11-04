@@ -41,6 +41,8 @@ import com.watabou.utils.Callback;
 public class RatKing extends NPC {
 
 	{
+		defenseSkill = INFINITE_EVASION;
+
 		spriteClass = RatKingSprite.class;
 		
 		state = SLEEPING;
@@ -48,7 +50,7 @@ public class RatKing extends NPC {
 	
 	@Override
 	public int defenseSkill( Char enemy ) {
-		return INFINITE_EVASION;
+		return baseDefenseSkill(enemy);
 	}
 	
 	@Override

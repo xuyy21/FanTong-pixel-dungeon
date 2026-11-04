@@ -81,6 +81,7 @@ import java.util.HashSet;
 public class VaultBossElemental extends Mob {
 
 	{
+		attackSkill = 28;
 		HP = HT = 600;
 		spriteClass = VaultBossElementalSprite.class;
 
@@ -106,10 +107,6 @@ public class VaultBossElemental extends Mob {
 		}
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 28;
-	}
 
 	@Override
 	public int drRoll() {

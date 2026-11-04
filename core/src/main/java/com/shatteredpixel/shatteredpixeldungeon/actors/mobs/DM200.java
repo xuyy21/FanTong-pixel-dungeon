@@ -38,6 +38,7 @@ import com.watabou.utils.Random;
 public class DM200 extends Mob {
 
 	{
+		attackSkill = 20;
 		spriteClass = DM200Sprite.class;
 
 		HP = HT = 80;
@@ -60,10 +61,6 @@ public class DM200 extends Mob {
 		return Random.NormalIntRange( 10, 25 );
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 20;
-	}
 
 	@Override
 	public int drRoll() {

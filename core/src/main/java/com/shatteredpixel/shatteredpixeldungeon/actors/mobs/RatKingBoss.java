@@ -35,6 +35,8 @@ import java.util.ArrayList;
 
 public class RatKingBoss extends Mob{
     {
+        defenseSkill = INFINITE_EVASION;
+
         spriteClass = RatKingSprite.class;
 
         HP = HT = 10;
@@ -48,7 +50,7 @@ public class RatKingBoss extends Mob{
 
     @Override
     public int defenseSkill( Char enemy ) {
-        return INFINITE_EVASION;
+        return baseDefenseSkill(enemy);
     }
 
     @Override
@@ -278,6 +280,7 @@ public class RatKingBoss extends Mob{
 
     public static class RatGuard extends Rat{
         {
+            attackSkill = 10;
             properties.add(Property.BOSS_MINION);
             state = HUNTING;
 
@@ -286,10 +289,6 @@ public class RatKingBoss extends Mob{
             maxLvl = -2;
         }
 
-        @Override
-        public int attackSkill( Char target ) {
-            return 10;
-        }
 
         @Override
         public int damageRoll() {

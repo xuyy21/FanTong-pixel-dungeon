@@ -30,6 +30,7 @@ import com.watabou.utils.Random;
 public class Crab extends Mob {
 
 	{
+		attackSkill = 12;
 		spriteClass = CrabSprite.class;
 		
 		HP = HT = 15;
@@ -50,10 +51,6 @@ public class Crab extends Mob {
 		return Random.NormalIntRange( 1, 7 );
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return 12;
-	}
 	
 	@Override
 	public int drRoll() {

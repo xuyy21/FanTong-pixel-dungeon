@@ -32,6 +32,7 @@ import com.watabou.utils.Random;
 public class FungalSentry extends Mob {
 
 	{
+		attackSkill = 50;
 		spriteClass = FungalSentrySprite.class;
 
 		HP = HT = 200;
@@ -86,10 +87,6 @@ public class FungalSentry extends Mob {
 		return super.attackProc(enemy, damage);
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 50;
-	}
 
 	{
 		immunities.add( ToxicGas.class );

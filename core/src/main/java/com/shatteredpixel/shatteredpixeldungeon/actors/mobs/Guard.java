@@ -44,6 +44,10 @@ import com.watabou.utils.Random;
 
 public class Guard extends Mob {
 
+	{
+		attackSkill = 12;
+	}
+
 	//they can only use their chains once
 	private boolean chainsUsed = false;
 
@@ -138,10 +142,6 @@ public class Guard extends Mob {
 		}
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 12;
-	}
 
 	@Override
 	public int drRoll() {

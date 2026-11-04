@@ -45,9 +45,11 @@ import com.watabou.utils.Random;
 
 public class Warlock extends Mob {
 	
+
 	private static final float TIME_TO_ZAP	= 1f;
 	
 	{
+		attackSkill = 25;
 		spriteClass = WarlockSprite.class;
 		
 		HP = HT = 70;
@@ -69,10 +71,6 @@ public class Warlock extends Mob {
 		return Random.NormalIntRange( 12, 18 );
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return 25;
-	}
 	
 	@Override
 	public int drRoll() {

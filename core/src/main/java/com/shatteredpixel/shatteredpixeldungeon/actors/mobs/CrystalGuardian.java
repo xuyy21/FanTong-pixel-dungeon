@@ -46,6 +46,7 @@ import com.watabou.utils.Random;
 public class CrystalGuardian extends Mob{
 
 	{
+		attackSkill = 20;
 		spriteClass = CrystalGuardianSprite.class;
 
 		HP = HT = 100;
@@ -94,10 +95,6 @@ public class CrystalGuardian extends Mob{
 		return Random.NormalIntRange( 10, 16 );
 	}
 
-	@Override
-	public int attackSkill( Char target ) {
-		return 20;
-	}
 
 	@Override
 	public int defenseSkill(Char enemy) {

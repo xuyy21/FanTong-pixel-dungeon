@@ -38,6 +38,7 @@ import com.watabou.utils.Random;
 public class Monk extends Mob {
 	
 	{
+		attackSkill = 30;
 		spriteClass = MonkSprite.class;
 		
 		HP = HT = 70;
@@ -59,10 +60,6 @@ public class Monk extends Mob {
 		return Random.NormalIntRange( 12, 25 );
 	}
 	
-	@Override
-	public int attackSkill( Char target ) {
-		return 30;
-	}
 	
 	@Override
 	public float attackDelay() {

@@ -34,6 +34,10 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
 public class Sheep extends NPC {
+	{
+		defenseSkill = INFINITE_EVASION;
+	}
+
 
 	private static final String[] LINE_KEYS = {"Baa!", "Baa?", "Baa.", "Baa..."};
 
@@ -62,7 +66,7 @@ public class Sheep extends NPC {
 
 	@Override
 	public int defenseSkill(Char enemy) {
-		return INFINITE_EVASION;
+		return baseDefenseSkill(enemy);
 	}
 
 	@Override

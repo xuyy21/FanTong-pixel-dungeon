@@ -30,6 +30,7 @@ import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.Random;
+import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
 
@@ -91,11 +92,17 @@ public class WndSpell extends Window {
         ArrayList<Class<Spell>> allSpells = implement.spells;
 
         for (int i=1; i<=MAX_SPELL_TIER; i++) {
-            ArrayList<Spell> spells_tier = Spell.getSpellList(hero, i);
+//            ArrayList<Spell> spells_tier = Spell.getSpellList(hero, i);
 
             ArrayList<Spell> spells = new ArrayList<>();
-            for (Spell spell: spells_tier) {
-                if (allSpells.contains(spell.getClass())) {
+//            for (Spell spell: spells_tier) {
+//                if (allSpells.contains(spell.getClass())) {
+//                    spells.add(spell);
+//                }
+//            }
+            for (Class<Spell> spellClass: allSpells) {
+                Spell spell = Reflection.newInstance(spellClass);
+                if (spell != null && spell.tier == i) {
                     spells.add(spell);
                 }
             }

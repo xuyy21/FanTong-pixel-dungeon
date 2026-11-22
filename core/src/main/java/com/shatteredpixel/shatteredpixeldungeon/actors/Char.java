@@ -1587,6 +1587,8 @@ public abstract class Char extends Actor {
 	//returns percent effectiveness after resistances
 	//TODO currently resistances reduce effectiveness by a static 50%, and do not stack.
 	public float resist( Class effect ){
+		if (isImmune(effect)) return 0;
+
 		HashSet<Class> resists = new HashSet<>(resistances);
 		for (Property p : properties()){
 			resists.addAll(p.resistances());

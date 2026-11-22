@@ -10,6 +10,12 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSprite;
 import com.watabou.utils.Random;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+
 public class TriElement extends Weapon.Enchantment{
 
     private static ItemSprite.Glowing TriMix = new ItemSprite.Glowing( 0xBD75FF );
@@ -25,21 +31,23 @@ public class TriElement extends Weapon.Enchantment{
         dmg = Math.round(dmg * weapon.DLY * procChance);
 
         if (defender instanceof Elemental.FireElemental) {
-            defender.damage( Random.NormalIntRange( defender.HT/2, defender.HT * 3/5 ), new Chill() );
+            defender.damage( Math.max(dmg, Random.NormalIntRange( defender.HT/2, defender.HT * 3/5 )), new Chill() );
         } else if (defender instanceof Elemental.FrostElemental) {
-            defender.damage( Random.NormalIntRange( defender.HT/2, defender.HT * 3/5 ), new Burning() );
-        } else if (defender.resist(Burning.class)>=1f && !(defender.isImmune(Burning.class)||defender instanceof YogFist.SoiledFist)) {
+            defender.damage( Math.max(dmg, Random.NormalIntRange( defender.HT/2, defender.HT * 3/5 )), new Burning() );
+        } else if (defender instanceof YogFist.SoiledFist) {
             defender.damage(dmg, new Burning());
-        } else if (defender.resist(Chill.class)>=1f && !defender.isImmune(Chill.class)) {
-            defender.damage(dmg, new Chill());
-        } else if (defender.resist(Electricity.class)>=1f && !defender.isImmune(Electricity.class)) {
-            defender.damage(dmg, new Electricity());
-        } else if (!defender.isImmune(Burning.class) && !(defender instanceof YogFist.SoiledFist)) {
-            defender.damage(dmg, new Burning());
-        } else if (!defender.isImmune(Chill.class)) {
-            defender.damage(dmg, new Chill());
-        } else if (!defender.isImmune(Electricity.class)) {
-            defender.damage(dmg, new Electricity());
+        } else {
+            List<Float> resistances =
+                    Arrays.asList(defender.resist(Burning.class), defender.resist(Chill.class), defender.resist(Electricity.class));
+            switch (resistances.indexOf(Collections.max(resistances))) {
+                default: case 0:
+                    defender.damage(dmg, Burning.class);
+                    break;
+                case 1:
+                    defender.damage(dmg, Chill.class);
+                case 2:
+                    defender.damage(dmg, Electricity.class);
+            }
         }
 
         return damage;

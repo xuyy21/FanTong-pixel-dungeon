@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.FedBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AdrenalineSurge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArcaneArmor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArtifactRecharge;
@@ -155,7 +156,7 @@ public class MnemonicPrayer extends TargetedClericSpell {
 				else if (b instanceof Healing)          ((Healing) b).increaseHeal((int)extension);
 				else if (b instanceof ToxicImbue)       ((ToxicImbue) b).extend(extension);
 				else if (b instanceof ElectricImbue)       ((ElectricImbue) b).extend(extension);
-				else if (b instanceof WellFed)          ((WellFed) b).extend(extension);
+				else if (b instanceof FedBuff)          ((FedBuff) b).extend(extension);
 				else if (b instanceof ElixirOfAquaticRejuvenation.AquaHealing)  ((ElixirOfAquaticRejuvenation.AquaHealing) b).extend(extension);
 				else if (b instanceof ScrollOfChallenge.ChallengeArena)         ((ScrollOfChallenge.ChallengeArena) b).extend(extension);
 				else if (b instanceof ShieldBuff)               ((ShieldBuff) b).delay(extension);

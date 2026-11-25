@@ -23,24 +23,17 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.FedBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SaltCube;
-import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
-import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
-import com.watabou.utils.Bundle;
 
-public class WellFed extends Buff {
-
+public class WellFed extends FedBuff {
 	{
-		type = buffType.POSITIVE;
-		announced = true;
+		DURATION = Hunger.STARVING;
 	}
-	
-	int left;
-	
+
 	@Override
 	public boolean act() {
 		left --;
@@ -67,59 +60,10 @@ public class WellFed extends Buff {
 	public void reset(){
 		//heals one HP every 18 turns for 450 turns
 		//25 HP healed in total
-		left = (int)Hunger.STARVING;
+		left = (int)DURATION;
 		if (Dungeon.isChallenged(Challenges.NO_FOOD)){
 			//150 turns if on diet is enabled
 			left /= 3;
 		}
-	}
-
-	public void extend( float duration ) {
-		left += duration;
-	}
-
-	// whether show hunger buff is according to setting
-	@Override
-	public int icon() {
-		return true_icon(PixelScene.hungerUI<2);
-	}
-
-	public int true_icon(boolean visible) {
-		if (visible) {
-			return BuffIndicator.WELL_FED;
-		} else {
-			return BuffIndicator.NONE;
-		}
-	}
-
-	@Override
-	public float iconFadePercent() {
-		return Math.max(0, (Hunger.STARVING - left) / Hunger.STARVING);
-	}
-
-	@Override
-	public String iconTextDisplay() {
-		int visualLeft = (int)(left / SaltCube.hungerGainMultiplier());
-		return Integer.toString(visualLeft+1);
-	}
-	
-	@Override
-	public String desc() {
-		int visualLeft = (int)(left / SaltCube.hungerGainMultiplier());
-		return Messages.get(this, "desc", visualLeft + 1);
-	}
-	
-	private static final String LEFT = "left";
-	
-	@Override
-	public void storeInBundle(Bundle bundle) {
-		super.storeInBundle(bundle);
-		bundle.put(LEFT, left);
-	}
-	
-	@Override
-	public void restoreFromBundle(Bundle bundle) {
-		super.restoreFromBundle(bundle);
-		left = bundle.getInt(LEFT);
 	}
 }

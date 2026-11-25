@@ -2,20 +2,17 @@ package com.shatteredpixel.shatteredpixeldungeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.FedBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.WellFed;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
-import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoBuff;
-import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.ui.Component;
-import com.watabou.utils.PointF;
 
 public class HungerBar extends Component {
     public static float WIDTH = 15f;
@@ -74,8 +71,9 @@ public class HungerBar extends Component {
 
         hunger.scale.y = feed / Hunger.STARVING;
 
-        if (Dungeon.hero!=null && Dungeon.hero.buff(WellFed.class)!=null) {
-            hungerText.text(Dungeon.hero.buff(WellFed.class).iconTextDisplay());
+        if (Dungeon.hero!=null && !Dungeon.hero.buffs(FedBuff.class).isEmpty()) {
+            FedBuff fedBuff = Dungeon.hero.buffs(FedBuff.class).toArray(new FedBuff[0])[0];
+            hungerText.text(fedBuff.iconTextDisplay());
             hungerText.hardlight(0, 1f, 0);
         } else {
             hungerText.text(Messages.decimalFormat("#.##", feed));
@@ -102,8 +100,9 @@ public class HungerBar extends Component {
             Hero hero = Dungeon.hero;
 
             if (hero!=null) {
-                if (hero.buff(WellFed.class)!=null) {
-                    newIcon = BuffIndicator.WELL_FED;
+                if (!Dungeon.hero.buffs(FedBuff.class).isEmpty()) {
+                    FedBuff fedBuff = Dungeon.hero.buffs(FedBuff.class).toArray(new FedBuff[0])[0];
+                    newIcon = fedBuff.true_icon(true);
                 } else {
                     float hunger = Hunger.STARVING - feed;
                     if (hunger >= Hunger.STARVING){
@@ -134,9 +133,10 @@ public class HungerBar extends Component {
 
                 Buff buff;
                 Image buffIcon;
-                if (Dungeon.hero.buff(WellFed.class)!=null) {
-                    buff = Dungeon.hero.buff(WellFed.class);
-                    buffIcon = new BuffIcon( ((WellFed)buff).true_icon(PixelScene.hungerUI>0), true );
+                if (!Dungeon.hero.buffs(FedBuff.class).isEmpty()) {
+                    FedBuff fedBuff = Dungeon.hero.buffs(FedBuff.class).toArray(new FedBuff[0])[0];
+                    buff = fedBuff;
+                    buffIcon = new BuffIcon( fedBuff.true_icon(PixelScene.hungerUI>0), true );
                 } else {
                     buff = Buff.affect(Dungeon.hero, Hunger.class);
                     buffIcon = new BuffIcon( ((Hunger)buff).true_icon(PixelScene.hungerUI>0), true );

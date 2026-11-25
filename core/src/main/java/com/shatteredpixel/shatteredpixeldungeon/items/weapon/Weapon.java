@@ -42,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.AllySoup;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.BoneSoup;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfArcana;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfForce;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfFuror;
@@ -323,19 +324,28 @@ abstract public class Weapon extends KindOfWeapon {
 	@Override
 	public float accuracyFactor(Char owner, Char target) {
 
-		int encumbrance = 0;
-
-		if( owner instanceof Hero ){
-			encumbrance = STRReq() - ((Hero)owner).STR();
-		}
-
 		float ACC = this.ACC;
 
 		if (owner.buff(Wayward.WaywardBuff.class) != null && getEnchantment(Wayward.class) != null){
 			ACC /= 5;
 		}
 
-		return encumbrance > 0 ? (float)(ACC / Math.pow( 1.5, encumbrance )) : ACC;
+		int encumbrance = 0;
+
+		if( owner instanceof Hero ){
+			encumbrance = STRReq() - ((Hero)owner).STR();
+
+			BoneSoup.BoneSoupBuff boneSoupBuff = owner.buff(BoneSoup.BoneSoupBuff.class);
+			if (boneSoupBuff != null){
+				ACC += Math.max(0, -encumbrance);
+			}
+		}
+
+		if (encumbrance > 0) {
+			ACC = (float)(ACC / Math.pow( 1.5, encumbrance ));
+		}
+
+		return ACC;
 	}
 
 	@Override

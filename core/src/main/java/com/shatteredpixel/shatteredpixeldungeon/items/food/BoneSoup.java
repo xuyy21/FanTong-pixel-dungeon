@@ -1,15 +1,16 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.food;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.FedBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.MysteryBone;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.runes.spells.MnemonicPrayer;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.FoodSpriteSheet;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 
 import java.util.ArrayList;
@@ -30,7 +31,26 @@ public class BoneSoup extends Food{
     @Override
     public void effect(Hero hero, boolean fakeEating){
         GLog.i( Messages.get(BoneSoup.class, "effect") );
-        MnemonicPrayer.INSTANCE.affectChar(hero, 3f, true);
+        Buff.affect(hero, BoneSoupBuff.class).reset();
+    }
+
+    public static class BoneSoupBuff extends FedBuff {
+        {
+            DURATION = 100f;
+        }
+
+        public void reset() {
+            left = (int) DURATION;
+        }
+
+        @Override
+        public int true_icon(boolean visible) {
+            if (visible) {
+                return BuffIndicator.BONESOUP;
+            } else {
+                return BuffIndicator.NONE;
+            }
+        }
     }
 
     public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe {

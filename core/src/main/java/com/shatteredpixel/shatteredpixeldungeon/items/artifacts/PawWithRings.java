@@ -13,7 +13,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
@@ -234,7 +233,7 @@ public class PawWithRings extends Artifact{
                 // 300 turns at level +0, 150 turns at level +10
                 // use such method to bigger the bonus of upgrading low-level paw
                 float chargeGain = (10 + level())/3000f;
-                chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);
+                chargeGain *= rechargeSpeedMultiplier(target);
                 partialCharge += chargeGain;
 
                 while (partialCharge >= 1) {

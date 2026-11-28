@@ -56,7 +56,8 @@ public class WellFed extends FedBuff {
 		spend(TICK / SaltCube.hungerGainMultiplier());
 		return true;
 	}
-	
+
+	@Override
 	public void reset(){
 		//heals one HP every 18 turns for 450 turns
 		//25 HP healed in total

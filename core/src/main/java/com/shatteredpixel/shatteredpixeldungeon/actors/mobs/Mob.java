@@ -576,7 +576,7 @@ public abstract class Mob extends Char {
 				return true;
 			}
 		}
-		if (buff(AllySoup.Shadow_Blade.class)!=null) {
+		if (alignment==Alignment.ALLY && Dungeon.hero.buff(AllySoup.Shadow_Blade.class)!=null) {
 			if (Dungeon.level.distance(pos, enemy.pos)<=2) {
 				return true;
 			}

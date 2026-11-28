@@ -46,6 +46,10 @@ public class FedBuff extends Buff {
         left += duration;
     }
 
+    public void reset() {
+        left = (int) DURATION;
+    }
+
     // whether show hunger buff is according to setting
     @Override
     public int icon() {

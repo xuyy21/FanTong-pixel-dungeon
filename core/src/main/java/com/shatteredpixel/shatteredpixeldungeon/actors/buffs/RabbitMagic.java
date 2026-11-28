@@ -1,23 +1,20 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.FedBuff;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 
-public class RabbitMagic extends FlavourBuff{
-
-    public static final float DURATION	= 10f;
+public class RabbitMagic extends FedBuff {
 
     {
-        type = buffType.POSITIVE;
+        DURATION = 20f;
     }
 
     @Override
-    public int icon() {
-        return BuffIndicator.RABBIT_MAGIC;
+    public int true_icon(boolean visible) {
+        if (visible) {
+            return BuffIndicator.RABBIT_MAGIC;
+        } else {
+            return BuffIndicator.NONE;
+        }
     }
-
-    @Override
-    public float iconFadePercent() {
-        return Math.max(0, (DURATION - visualcooldown()) / DURATION);
-    }
-
 }

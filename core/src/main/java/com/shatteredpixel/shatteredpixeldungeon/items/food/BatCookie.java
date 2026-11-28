@@ -1,6 +1,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.food;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.FedBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
@@ -27,25 +28,22 @@ public class BatCookie extends Food{
 
     @Override
     public void effect(Hero hero, boolean fakeEating) {
-        Buff.affect(hero, Bat_Bite.class, Bat_Bite.DURATION);
+        Buff.affect(hero, Bat_Bite.class).reset();
         GLog.i(Messages.get(this, "effect"));
     }
 
-    public static class Bat_Bite extends FlavourBuff {
-        public static final float DURATION	= 50f;
-
+    public static class Bat_Bite extends FedBuff {
         {
-            type = buffType.POSITIVE;
+            DURATION = 100f;
         }
 
         @Override
-        public int icon() {
-            return BuffIndicator.WEAPON;
-        }
-
-        @Override
-        public float iconFadePercent() {
-            return Math.max(0, (DURATION - visualcooldown()) / DURATION);
+        public int true_icon(boolean visible) {
+            if (visible) {
+                return BuffIndicator.RABBIT_MAGIC;
+            } else {
+                return BuffIndicator.NONE;
+            }
         }
 
         public void tintIcon( Image icon ){

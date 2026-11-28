@@ -2,6 +2,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items.food;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.FedBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
@@ -30,30 +31,22 @@ public class AllySoup extends Food{
 
     @Override
     public void effect(Hero hero, boolean fakeEating) {
-        Buff.affect(hero, Shadow_Blade.class, Shadow_Blade.DURATION);
-        for (Mob mob: Dungeon.level.mobs) {
-            if (mob.alignment == Char.Alignment.ALLY)
-                Buff.affect(mob, Shadow_Blade.class, Shadow_Blade.DURATION);
-        }
-
+        Buff.affect(hero, Shadow_Blade.class).reset();
         GLog.i(Messages.get(this, "effect"));
     }
 
-    public static class Shadow_Blade extends FlavourBuff {
-        public static final float DURATION	= 20f;
-
+    public static class Shadow_Blade extends FedBuff {
         {
-            type = buffType.POSITIVE;
+            DURATION = 50f;
         }
 
         @Override
-        public int icon() {
-            return BuffIndicator.WEAPON;
-        }
-
-        @Override
-        public float iconFadePercent() {
-            return Math.max(0, (DURATION - visualcooldown()) / DURATION);
+        public int true_icon(boolean visible) {
+            if (visible) {
+                return BuffIndicator.WEAPON;
+            } else {
+                return BuffIndicator.NONE;
+            }
         }
 
         public void tintIcon( Image icon ){

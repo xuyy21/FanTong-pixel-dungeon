@@ -23,7 +23,7 @@ public class Digestion_pill extends Food{
 
     @Override
     public void effect(Hero hero, boolean fakeEating) {
-        Buff.prolong(hero, Helping_Digestion.class, Helping_Digestion.Duration);
+        Buff.affect(hero, Helping_Digestion.class).reset();
     }
 
     public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {

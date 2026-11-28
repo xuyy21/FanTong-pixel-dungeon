@@ -56,10 +56,6 @@ public class EyeCake extends Food{
             DURATION = 150f;
         }
 
-        public void reset() {
-            left = (int) DURATION;
-        }
-
         @Override
         public int true_icon(boolean visible) {
             if (visible) {

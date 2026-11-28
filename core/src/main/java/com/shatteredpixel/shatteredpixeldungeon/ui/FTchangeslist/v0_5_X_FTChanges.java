@@ -3,10 +3,12 @@ package com.shatteredpixel.shatteredpixeldungeon.ui.FTchangeslist;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.PrisonWarden;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.EyeCake;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.runes.spells.Animate_Armor;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.ChangesScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.DM200Sprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.FoodSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.RatKingSprite;
@@ -23,6 +25,7 @@ import java.util.ArrayList;
 
 public class v0_5_X_FTChanges {
     public static void addAllChanges( ArrayList<ChangeInfo> changeInfos ) {
+        add_v0_5_7_Changes(changeInfos);
         add_v0_5_6_Changes(changeInfos);
         add_v0_5_5_Changes(changeInfos);
         add_v0_5_4_Changes(changeInfos);
@@ -30,6 +33,26 @@ public class v0_5_X_FTChanges {
         add_v0_5_2_Changes(changeInfos);
         add_v0_5_1_Changes(changeInfos);
         add_v0_5_0_Changes(changeInfos);
+    }
+
+    public static void add_v0_5_7_Changes(ArrayList<ChangeInfo> changeInfos ) {
+        ChangeInfo changes = new ChangeInfo("v0.5.7", true, "");
+        changes.hardlight(Window.TITLE_COLOR);
+        changeInfos.add(changes);
+
+        changes.addButton(new ChangeButton(Icons.get(Icons.SHPX), "同步破碎地牢V4.0.3",
+                "同步了破碎的像素地牢V4.0.3的更新内容。具体请看破碎地牢的更新日志。"));
+
+        changes.addButton(new ChangeButton(Icons.get(Icons.CHANGES), "杂项修改",
+                "支持多颜色文本，现在物品名称中附魔名会变成对应颜色。\n\n" +
+                        "重构了命中与闪避的代码框架。\n\n" +
+                        "优化了符术选择窗口的加载逻辑。\n\n" +
+                        "优化了三相之力选择元素的逻辑。"));
+
+        changes.addButton(new ChangeButton(new ItemSprite(new EyeCake()), "食物特效",
+                "现在新增了一种独特的BUFF类型：食物特效。\n\n" +
+                        "英雄同时只能有一种食物特效，而且会像饱腹BUFF一样显示在饱食度条上。饱腹BUFF也变成了一种食物特效\n\n" +
+                        "碳烤蝙蝠，大骨浓汤，仰望地牢的效果重做，且都是食物特效。山楂消食片，麻辣兔头，团结乱炖，蝙蝠饼干的效果也改为食物特效。"));
     }
 
     public static void add_v0_5_6_Changes(ArrayList<ChangeInfo> changeInfos ) {

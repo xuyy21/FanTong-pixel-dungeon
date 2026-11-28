@@ -178,6 +178,8 @@ public class PixelScene extends Scene {
 
 		Cursor.setCustomCursor(Cursor.Type.DEFAULT, defaultZoom);
 
+		hungerUI = SPDSettings.hungerUI();
+
 		// 0.8/0.91/1/1.11/1.25
 		NoosaScript.brightness(1f/(1f-SPDSettings.brightness()/10f));
 

@@ -158,6 +158,7 @@ public class BuffIndicator extends Component {
 	public static final int ARROW		= 101;
 
 	public static final int BONESOUP	= 103;
+	public static final int EYECAKE		= 104;
 
 	public static final int SIZE_SMALL  = 7;
 	public static final int SIZE_LARGE  = 16;

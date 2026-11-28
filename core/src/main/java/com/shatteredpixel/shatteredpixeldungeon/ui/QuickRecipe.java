@@ -435,7 +435,7 @@ public class QuickRecipe extends Component {
 								new ArrayList<Item>(Arrays.asList(new ElementalCore(), new Juice())),
 								new Sorbet()));
 						result.add(new QuickRecipe(new EyeCake.Recipe(),
-								new ArrayList<Item>(Arrays.asList(new Food(), new BigEye())),
+								new ArrayList<Item>(Arrays.asList(new Pasty(), new BigEye())),
 								new EyeCake()));
 					}
 					if (Dungeon.hero.pointsInTalent(Talent.MAGICMARK_MEAL)>=1) {

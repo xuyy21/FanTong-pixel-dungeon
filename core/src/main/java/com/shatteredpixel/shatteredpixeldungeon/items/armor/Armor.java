@@ -471,11 +471,6 @@ public class Armor extends EquipableItem {
 			if (momentum != null){
 				evasion += momentum.evasionBonus(((Hero) owner).lvl, Math.max(0, -aEnc));
 			}
-
-			BoneSoup.BoneSoupBuff boneSoupBuff = owner.buff(BoneSoup.BoneSoupBuff.class);
-			if (boneSoupBuff != null){
-				evasion += Math.max(0, -aEnc);
-			}
 		}
 		
 		return evasion + augment.evasionFactor(buffedLvl());

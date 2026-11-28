@@ -681,8 +681,14 @@ public class Hero extends Char {
 
 		if (belongings.armor() != null) {
 			int armDr = Random.NormalIntRange( belongings.armor().DRMin(), belongings.armor().DRMax());
-			if (STR() < belongings.armor().STRReq()){
+			int exstr = STR() - belongings.armor().STRReq();
+			if (exstr < 0){
 				armDr -= 2*(belongings.armor().STRReq() - STR());
+			} else {
+				BoneSoup.BoneSoupBuff boneSoupBuff = buff(BoneSoup.BoneSoupBuff.class);
+				if (boneSoupBuff != null){
+					armDr += exstr;
+				}
 			}
 			if (armDr > 0) dr += armDr;
 		}

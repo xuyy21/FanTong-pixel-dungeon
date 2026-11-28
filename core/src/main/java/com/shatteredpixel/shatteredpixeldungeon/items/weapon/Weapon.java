@@ -334,11 +334,6 @@ abstract public class Weapon extends KindOfWeapon {
 
 		if( owner instanceof Hero ){
 			encumbrance = STRReq() - ((Hero)owner).STR();
-
-			BoneSoup.BoneSoupBuff boneSoupBuff = owner.buff(BoneSoup.BoneSoupBuff.class);
-			if (boneSoupBuff != null){
-				ACC += Math.max(0, -encumbrance);
-			}
 		}
 
 		if (encumbrance > 0) {

@@ -36,7 +36,7 @@ public class BoneSoup extends Food{
 
     public static class BoneSoupBuff extends FedBuff {
         {
-            DURATION = 100f;
+            DURATION = 150f;
         }
 
         public void reset() {

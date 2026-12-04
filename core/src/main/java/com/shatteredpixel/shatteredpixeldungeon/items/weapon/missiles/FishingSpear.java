@@ -27,7 +27,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Piranha;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSpriteSheet;
 
 public class FishingSpear extends MissileWeapon {
-	
+
+	@Override
+	public float throwAngularSpeed() {
+		return 0f;
+	}
+
 	{
 		image = ItemSpriteSheet.FISHING_SPEAR;
 		hitSound = Assets.Sounds.HIT_STAB;

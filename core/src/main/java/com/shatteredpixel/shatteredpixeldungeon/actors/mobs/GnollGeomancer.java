@@ -759,6 +759,12 @@ public class GnollGeomancer extends Mob {
 	}
 
 	public static class Boulder extends Item {
+
+		@Override
+		public float throwAngularSpeed() {
+			return 90f;
+		}
+
 		{
 			image = ItemSpriteSheet.GEO_BOULDER;
 		}

@@ -355,7 +355,12 @@ public class SpiritBow extends Weapon {
 	}
 	
 	public class SpiritArrow extends MissileWeapon {
-		
+
+		@Override
+		public float throwAngularSpeed() {
+			return 0f;
+		}
+
 		{
 			image = ItemSpriteSheet.SPIRIT_ARROW;
 

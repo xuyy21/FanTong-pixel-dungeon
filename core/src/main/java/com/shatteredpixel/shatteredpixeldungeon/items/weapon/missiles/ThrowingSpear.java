@@ -25,7 +25,12 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSpriteSheet;
 
 public class ThrowingSpear extends MissileWeapon {
-	
+
+	@Override
+	public float throwAngularSpeed() {
+		return 0f;
+	}
+
 	{
 		image = ItemSpriteSheet.THROWING_SPEAR;
 		hitSound = Assets.Sounds.HIT_STAB;

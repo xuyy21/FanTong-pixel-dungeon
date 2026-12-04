@@ -646,6 +646,17 @@ public class Item implements Bundlable {
 		return new Ballistica( user.pos, dst, Ballistica.PROJECTILE ).collisionPos;
 	}
 
+	public static final float DEFAULT_THROW_ANGULAR_SPEED = 720f;
+
+	/**
+	 * Sprite rotation in degrees per second when thrown. Zero disables rotation.
+	 * MissileSprite reverses the direction for throws traveling to the left.
+	 * Any item subclass can override this to customize its thrown appearance.
+	 */
+	public float throwAngularSpeed() {
+		return DEFAULT_THROW_ANGULAR_SPEED;
+	}
+
 	public void throwSound(){
 		Sample.INSTANCE.play(Assets.Sounds.MISS, 0.6f, 0.6f, 1.5f);
 	}

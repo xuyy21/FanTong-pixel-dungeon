@@ -93,6 +93,12 @@ public class ScorpioSprite extends MobSprite {
 	}
 	
 	public class ScorpioShot extends Item {
+
+		@Override
+		public float throwAngularSpeed() {
+			return 0f;
+		}
+
 		{
 			image = ItemSpriteSheet.FISHING_SPEAR;
 		}

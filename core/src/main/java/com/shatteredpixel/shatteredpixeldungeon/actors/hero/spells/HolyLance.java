@@ -155,6 +155,11 @@ public class HolyLance extends TargetedClericSpell {
 
 	public static class HolyLanceVFX extends Item {
 
+		@Override
+		public float throwAngularSpeed() {
+			return 0f;
+		}
+
 		{
 			image = ItemSpriteSheet.THROWING_SPIKE;
 		}

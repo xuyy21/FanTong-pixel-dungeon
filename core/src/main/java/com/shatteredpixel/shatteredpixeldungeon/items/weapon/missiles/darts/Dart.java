@@ -47,6 +47,11 @@ import java.util.ArrayList;
 
 public class Dart extends MissileWeapon {
 
+	@Override
+	public float throwAngularSpeed() {
+		return 0f;
+	}
+
 	{
 		levelKnown = true;
 

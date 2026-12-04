@@ -23,15 +23,19 @@ package com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArtifactRecharge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.GreaterHaste;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HoldFast;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Momentum;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Recharging;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedArea;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
@@ -44,10 +48,14 @@ import com.shatteredpixel.shatteredpixeldungeon.items.food.BoneSoup;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfForce;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfSkill;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ShardOfOblivion;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Crystal;
-import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Projecting;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.EffectText;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -62,12 +70,90 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
 public class MeleeWeapon extends Weapon {
 
 	public static String AC_ABILITY = "ABILITY";
+
+	private boolean isThrownBy(Char owner) {
+		return owner instanceof Hero && ((Hero) owner).belongings.thrownWeapon == this;
+	}
+
+	@Override
+	protected void onThrow(int cell) {
+		Char enemy = Actor.findChar(cell);
+		if (enemy != null && enemy != curUser) {
+			curUser.shoot(enemy, this);
+		} else if (enemy == null && curUser.hasTalent(Talent.SEER_SHOT)
+				&& curUser.heroClass != HeroClass.HUNTRESS
+				&& curUser.buff(Talent.SeerShotCooldown.class) == null) {
+			RevealedArea area = Buff.affect(curUser, RevealedArea.class, 5 * curUser.pointsInTalent(Talent.SEER_SHOT));
+			area.depth = Dungeon.depth;
+			area.pos = cell;
+			Buff.affect(curUser, Talent.SeerShotCooldown.class, 20f);
+		}
+		//Melee weapons remain recoverable, whether the attack hits or misses.
+		super.onThrow(cell);
+	}
+
+	@Override
+	public float castDelay(Char user, int cell) {
+		Char enemy = Actor.findChar(cell);
+		return enemy != null && enemy != user ? delayFactor(user) : super.castDelay(user, cell);
+	}
+
+	@Override
+	public int throwPos(Hero user, int dst) {
+		int projecting = hasEnchant(Projecting.class, user) ? 4 : 0;
+		if (Random.Int(3) < user.pointsInTalent(Talent.SHARED_ENCHANTMENT)) {
+			SpiritBow bow = user.belongings.getItem(SpiritBow.class);
+			if (bow != null && bow.hasEnchant(Projecting.class, user)) projecting += 4;
+		}
+		if (projecting > 0
+				&& (Dungeon.level.passable[dst] || Dungeon.level.avoid[dst] || Actor.findChar(dst) != null)
+				&& Dungeon.level.distance(user.pos, dst) <= Math.round(projecting * Enchantment.genericProcChanceMultiplier(user))) {
+			return dst;
+		}
+		return super.throwPos(user, dst);
+	}
+
+	@Override
+	public float accuracyFactor(Char owner, Char target) {
+		float accuracy = super.accuracyFactor(owner, target);
+		if (isThrownBy(owner) && Dungeon.level.adjacent(owner.pos, target.pos)) {
+			accuracy *= 0.5f + 0.25f * ((Hero) owner).pointsInTalent(Talent.POINT_BLANK);
+		}
+		return accuracy;
+	}
+
+	@Override
+	public int proc(Char attacker, Char defender, int damage) {
+		if (!isThrownBy(attacker)) return super.proc(attacker, defender, damage);
+
+		Hero hero = (Hero) attacker;
+		if (Random.Int(3) < hero.pointsInTalent(Talent.SHARED_ENCHANTMENT)) {
+			SpiritBow bow = hero.belongings.getItem(SpiritBow.class);
+			if (bow != null && bow.getEnchantment() != null && hero.buff(MagicImmune.class) == null) {
+				damage = bow.procEnchantments(this, attacker, defender, damage, false);
+			}
+		}
+		if ((cursed || hasCurseEnchant()) && !cursedKnown) {
+			GLog.n(Messages.get(MissileWeapon.class, "curse_discover"));
+		}
+		cursedKnown = true;
+		if (hero.pointsInTalent(Talent.SURVIVALISTS_INTUITION) == 2) {
+			usesLeftToID = Math.min(usesLeftToID, 0);
+			availableUsesToID = Math.max(usesLeftToID, 0);
+		}
+		int result = super.proc(attacker, defender, damage);
+		if (!isIdentified() && ShardOfOblivion.passiveIDDisabled()) {
+			Buff.prolong(hero, ShardOfOblivion.ThrownUseTracker.class, 50f);
+		}
+		return result;
+	}
 
 	@Override
 	public void activate(Char ch) {
@@ -316,6 +402,9 @@ public class MeleeWeapon extends Weapon {
 					damage += exStr;
 				}
 			}
+		}
+		if (isThrownBy(owner) && owner.buff(Momentum.class) != null && owner.buff(Momentum.class).freerunning()) {
+			damage = Math.round(damage * (1f + 0.15f * ((Hero) owner).pointsInTalent(Talent.PROJECTILE_MOMENTUM)));
 		}
 		return damage;
 	}

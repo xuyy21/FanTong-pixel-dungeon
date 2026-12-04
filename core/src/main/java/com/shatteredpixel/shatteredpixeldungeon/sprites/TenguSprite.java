@@ -127,6 +127,12 @@ public class TenguSprite extends MobSprite {
 	}
 	
 	public static class TenguShuriken extends Item {
+
+		@Override
+		public float throwAngularSpeed() {
+			return 2160f;
+		}
+
 		{
 			image = ItemSpriteSheet.SHURIKEN;
 		}

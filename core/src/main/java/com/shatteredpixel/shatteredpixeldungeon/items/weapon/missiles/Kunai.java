@@ -30,7 +30,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSpriteSheet;
 
 public class Kunai extends MissileWeapon {
-	
+
+	@Override
+	public float throwAngularSpeed() {
+		return 0f;
+	}
+
 	{
 		image = ItemSpriteSheet.KUNAI;
 		hitSound = Assets.Sounds.HIT_STAB;

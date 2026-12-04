@@ -34,7 +34,12 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 
 public class HeavyBoomerang extends MissileWeapon {
-	
+
+	@Override
+	public float throwAngularSpeed() {
+		return 1440f;
+	}
+
 	{
 		image = ItemSpriteSheet.BOOMERANG;
 		hitSound = Assets.Sounds.HIT_CRUSH;

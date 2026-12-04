@@ -10,6 +10,11 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 
 public class Xuanmi extends MissileWeapon{
 
+    @Override
+    public float throwAngularSpeed() {
+        return 0f;
+    }
+
     {
         texture = Assets.Items.FOODS;
         film = FoodSpriteSheet.film;

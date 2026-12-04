@@ -502,18 +502,27 @@ public class Hero extends Char {
 		}
 	}
 	
-	public boolean shoot( Char enemy, MissileWeapon wep ) {
+	/** Whether the current attack uses a projectile, including a thrown melee weapon. */
+	public boolean isRangedAttack() {
+		return belongings.thrownWeapon != null || belongings.attackingWeapon() instanceof MissileWeapon;
+	}
+
+	public boolean shoot( Char enemy, KindOfWeapon wep ) {
 
 		attackTarget = enemy;
 		boolean wasEnemy = enemy.alignment == Alignment.ENEMY
 				|| (enemy instanceof Mimic && enemy.alignment == Alignment.NEUTRAL);
 
-		//temporarily set the hero's weapon to the missile weapon being used
-		//TODO improve this!
+		//Temporarily use the thrown weapon, preserving any outer attack context.
+		KindOfWeapon previousWeapon = belongings.thrownWeapon;
 		belongings.thrownWeapon = wep;
-		boolean hit = attack( enemy );
-		Invisibility.dispel();
-		belongings.thrownWeapon = null;
+		boolean hit;
+		try {
+			hit = attack( enemy );
+			Invisibility.dispel();
+		} finally {
+			belongings.thrownWeapon = previousWeapon;
+		}
 
 		if (hit && subClass == HeroSubClass.GLADIATOR && wasEnemy){
 			Buff.affect( this, Combo.class ).hit( enemy );
@@ -530,7 +539,7 @@ public class Hero extends Char {
 	@Override
 	public boolean attack(Char enemy, float dmgMulti, float dmgBonus, float accMulti) {
 		boolean result = super.attack(enemy, dmgMulti, dmgBonus, accMulti);
-		if (!(belongings.attackingWeapon() instanceof MissileWeapon)){
+		if (!isRangedAttack()){
 			if (buff(Talent.PreciseAssaultTracker.class) != null){
 				buff(Talent.PreciseAssaultTracker.class).detach();
 			} else if (buff(Talent.LiquidAgilACCTracker.class) != null
@@ -553,7 +562,7 @@ public class Hero extends Char {
 		}
 
 		//precise assault and liquid agility
-		if (!(wep instanceof MissileWeapon)) {
+		if (!isRangedAttack()) {
 			if ((hasTalent(Talent.PRECISE_ASSAULT) || hasTalent(Talent.LIQUID_AGILITY))
 					//does not trigger on ability attacks
 					&& belongings.abilityWeapon != wep && buff(MonkEnergy.MonkAbility.UnarmedAbilityTracker.class) == null){
@@ -756,7 +765,7 @@ public class Hero extends Char {
 			dmg = Math.round(dmg *= Arrow.damagePowerMultiplier( this));
 		}
 
-		if (!(wep instanceof MissileWeapon)) {
+		if (!isRangedAttack()) {
 			if (hasTalent(Talent.HIGH_FREQUENCY)) dmg = Math.round(dmg / (1f + pointsInTalent(Talent.HIGH_FREQUENCY) / 3f));
 		}
 
@@ -852,7 +861,7 @@ public class Hero extends Char {
 
 		float delay = 1f;
 
-		if (!(wep instanceof MissileWeapon)) {
+		if (!isRangedAttack()) {
 			if (hasTalent(Talent.HIGH_FREQUENCY)) {
 				delay /= 1f + pointsInTalent(Talent.HIGH_FREQUENCY) / 3f;
 			}
@@ -1630,7 +1639,7 @@ public class Hero extends Char {
 		
 		switch (subClass) {
 		case SNIPER:
-			if (wep instanceof MissileWeapon && !(wep instanceof SpiritBow.SpiritArrow) && enemy != this) {
+			if (isRangedAttack() && !(wep instanceof SpiritBow.SpiritArrow) && enemy != this) {
 				Actor.add(new Actor() {
 					
 					{
@@ -1643,7 +1652,7 @@ public class Hero extends Char {
 							if (hasTalent(Talent.SHARED_UPGRADES)){
 								int levelBonus = wep.buffedLvl();
 								// bonus dmg is 4% x weapon tier x weapon level, but the tier is considered not more than 3/4/5. meaning that max for 12/16/20% x weapon level
-								float bonusDmg = levelBonus * 0.04f * Math.min(((MissileWeapon) wep).tier, 2+pointsInTalent(Talent.SHARED_UPGRADES));
+								float bonusDmg = levelBonus * 0.04f * Math.min(wep instanceof MissileWeapon ? ((MissileWeapon) wep).tier : ((MeleeWeapon) wep).tier, 2+pointsInTalent(Talent.SHARED_UPGRADES));
 								bonusDmg = Math.max(bonusDmg, 0f);
 								Buff.prolong(Hero.this, SnipersMark.class, SnipersMark.DURATION + levelBonus).set(enemy.id(), bonusDmg);
 							} else {

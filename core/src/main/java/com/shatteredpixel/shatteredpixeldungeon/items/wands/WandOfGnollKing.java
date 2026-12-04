@@ -425,6 +425,12 @@ public class WandOfGnollKing extends DamageWand{
         }
 
         public static class GnollSpear extends Item {
+
+            @Override
+            public float throwAngularSpeed() {
+                return 0f;
+            }
+
             {
                 image = ItemSpriteSheet.THROWING_SPEAR;
             }

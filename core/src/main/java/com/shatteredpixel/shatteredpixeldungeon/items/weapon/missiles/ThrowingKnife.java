@@ -30,7 +30,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSpriteSheet;
 
 public class ThrowingKnife extends MissileWeapon {
-	
+
+	@Override
+	public float throwAngularSpeed() {
+		return 0f;
+	}
+
 	{
 		image = ItemSpriteSheet.THROWING_KNIFE;
 		hitSound = Assets.Sounds.HIT_SLASH;

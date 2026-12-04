@@ -26,6 +26,11 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSpriteSh
 
 public class Javelin extends MissileWeapon {
 
+	@Override
+	public float throwAngularSpeed() {
+		return 0f;
+	}
+
 	{
 		image = ItemSpriteSheet.JAVELIN;
 		hitSound = Assets.Sounds.HIT_STAB;

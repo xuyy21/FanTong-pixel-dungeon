@@ -30,6 +30,11 @@ import com.watabou.noosa.Image;
 
 public class Shuriken extends MissileWeapon {
 
+	@Override
+	public float throwAngularSpeed() {
+		return 2160f;
+	}
+
 	{
 		image = ItemSpriteSheet.SHURIKEN;
 		hitSound = Assets.Sounds.HIT_STAB;

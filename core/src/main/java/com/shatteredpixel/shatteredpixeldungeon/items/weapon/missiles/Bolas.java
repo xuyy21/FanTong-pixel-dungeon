@@ -28,7 +28,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.itemsprites.ItemSpriteSheet;
 
 public class Bolas extends MissileWeapon {
-	
+
+	@Override
+	public float throwAngularSpeed() {
+		return 1440f;
+	}
+
 	{
 		image = ItemSpriteSheet.BOLAS;
 		hitSound = Assets.Sounds.HIT;

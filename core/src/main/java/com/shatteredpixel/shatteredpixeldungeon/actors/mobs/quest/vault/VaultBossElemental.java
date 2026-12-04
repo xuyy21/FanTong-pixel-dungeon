@@ -52,7 +52,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLightning;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -117,7 +116,7 @@ public class VaultBossElemental extends Mob {
 	public int defenseSkill(Char enemy) {
 		if (form == ElementalForm.FIRE
 				&& enemy instanceof Hero
-				&& ((Hero) enemy).belongings.attackingWeapon() instanceof MissileWeapon
+				&& ((Hero) enemy).isRangedAttack()
 				&& !Dungeon.level.adjacent(pos, enemy.pos)){
 			//always gets hit by a thrown weapon attack when not adjacent
 			return 0;
@@ -317,7 +316,7 @@ public class VaultBossElemental extends Mob {
 
 	@Override
 	public int defenseProc(Char enemy, int damage) {
-		if (form == ElementalForm.SHOCK && enemy == Dungeon.hero && !(Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon)){
+		if (form == ElementalForm.SHOCK && enemy == Dungeon.hero && !Dungeon.hero.isRangedAttack()){
 			enemy.sprite.parent.addToFront( new Lightning( sprite.center(), enemy.sprite.center(), null ) );
 			enemy.damage( Random.IntRange(5, 10), new Shocking() );
 			Sample.INSTANCE.play(Assets.Sounds.LIGHTNING);
@@ -348,7 +347,7 @@ public class VaultBossElemental extends Mob {
 					spAttackCooldown -= 3;
 					envAttackCooldown -= 5;
 				}
-			} else if (src == Dungeon.hero && Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon){
+			} else if (src == Dungeon.hero && Dungeon.hero.isRangedAttack()){
 				if (!weakAnnounced){
 					GLog.p(Messages.get(this, "fire_weak"));
 					weakAnnounced = true;
@@ -358,11 +357,11 @@ public class VaultBossElemental extends Mob {
 			}
 		//frost form is resistant to thrown weapons and weak to melee (only from the hero though!)
 		} else if ( form == ElementalForm.FROST ){
-			if (src == Dungeon.hero && Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon){
+			if (src == Dungeon.hero && Dungeon.hero.isRangedAttack()){
 				GLog.w(Messages.get(this, "frost_resist"));
 				//penalty is that the weapon sticks
 				dmg /= 4;
-			} else if (src == Dungeon.hero && !(Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon)){
+			} else if (src == Dungeon.hero && !Dungeon.hero.isRangedAttack()){
 				if (!weakAnnounced){
 					GLog.p(Messages.get(this, "frost_weak"));
 					weakAnnounced = true;
@@ -383,7 +382,7 @@ public class VaultBossElemental extends Mob {
 				}
 				Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);
 				dmg += 10;
-			} else if (src instanceof Char && !(src == Dungeon.hero && Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon)){
+			} else if (src instanceof Char && !(src == Dungeon.hero && Dungeon.hero.isRangedAttack())){
 				//resisted text already in defenseproc, as well as shock penalty (only for the hero)
 				dmg /= 4;
 			}
